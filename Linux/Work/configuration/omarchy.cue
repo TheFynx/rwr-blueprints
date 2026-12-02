@@ -1,0 +1,87 @@
+// Personalize the installed Omarchy desktop: the personal plugin and theme
+// set, with three work-mandated differences.
+//   1. Idle lock fires at 1800 s, exactly the fleet maximum. The screensaver
+//      shows at 1500 s, the lock five minutes later, and only while the
+//      screensaver is still showing (input cancels both).
+//   2. The lock stays password-protected. Lock-explorer replaces the stock
+//      omarchy.lock service but cannot end a lock on its own: only the
+//      PAM-backed password, fingerprint, face, or FIDO2 field does. blankMs
+//      blanks the display AFTER the lock is up. No lid or sleep-key handling
+//      here: those stay on distro defaults.
+//   3. Default browser is brave-origin, not brave-bin.
+// RWR reconciles only these declared settings.
+configurations: [{
+    name: "desktop"
+    tool: "omarchy"
+    action: "set"
+
+    plugins: [
+        {
+            id: "expose.window-overview"
+            source: {git: "https://github.com/kristofferR/omarchy-expose.git"}
+            enabled: true
+            settings: {hotCornerEnabled: false}
+        },
+        {
+            // Overlay alt-tab switcher: loads via keepLoaded, widget kept off
+            // the bar. enabled stays undeclared on purpose - the shell reports
+            // a bar-widget's enabled state from bar placement, so declaring
+            // enabled with a hidden widget can never converge.
+            id: "io.github.woogy7.workspaces"
+            source: {git: "https://github.com/Woogy7/omarchy-workspace-switcher.git"}
+            settings: {minWorkspaces: 5, maxWorkspaces: 5}
+        },
+        {
+            id: "omarchy.workspaces"
+            enabled: true
+            widget: {visible: true, section: "left", after: "levi.menu"}
+        },
+        {
+            id: "io.github.sirjul1337.lock-explorer"
+            source: {git: "https://github.com/SirJul1337/omarchy-lock-explorer.git"}
+            enabled: true
+            settings: {
+                blankMs: 60000
+                unlock: "fade"
+                boot: "theme"
+            }
+        },
+        {
+            id: "io.github.twiking.omasettings"
+            source: {git: "https://github.com/twiking/omasettings.git"}
+            enabled: true
+        },
+        {
+            id: "better.displays"
+            source: {git: "https://github.com/nightdevil00/better.displays.git"}
+            enabled: true
+        },
+        {
+            id: "jankeesvw.notification-center"
+            source: {git: "https://github.com/jankeesvw/omarchy-notification-center.git"}
+            enabled: true
+        },
+        {
+            id: "eduardodallecort.weather-radar"
+            source: {git: "https://github.com/eduardodallecort/omarchy-weather-radar.git"}
+            enabled: true
+        },
+        {
+            id: "omaplug"
+            source: {git: "https://github.com/fross100/omaplug.git"}
+            enabled: true
+        },
+        {id: "omarchy.lock", enabled: false},
+        {id: "omarchy.idle", enabled: true},
+    ]
+
+    shell: {
+        idle: {screensaver: 1500, lock: 1800}
+        bar: {position: "top", transparent: false, centerAnchor: "omarchy.clock"}
+    }
+
+    defaults: {browser: "brave-origin", terminal: "ghostty", editor: "code"}
+}, {
+    tool: "omarchy"
+    import: "../../../Common/omarchy/themes/configuration.cue"
+}]

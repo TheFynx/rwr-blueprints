@@ -1,9 +1,10 @@
 // One repo, every machine: rwr picks the configuration whose matchers fit the
 // detected OS; force one explicitly with --config-name.
 //
-// Omarchy and Animation are both selectable on Omarchy. The ordinary Omarchy
-// entry is the headless default; --config-name animation explicitly selects
-// the NVIDIA animation workstation. Interactive runs show both options.
+// Omarchy, Animation and Work are all selectable on Omarchy. The ordinary
+// Omarchy entry is the headless default; --config-name animation explicitly
+// selects the NVIDIA animation workstation, --config-name work the office
+// Lenovo. Interactive runs show all options.
 {
 	"configurations": [
 		{
@@ -22,6 +23,12 @@
 		{
 			"name": "animation",
 			"init": "Linux/Animation/init.cue",
+			"os": "linux",
+			"distro": "omarchy"
+		},
+		{
+			"name": "work",
+			"init": "Linux/Work/init.cue",
 			"os": "linux",
 			"distro": "omarchy"
 		},

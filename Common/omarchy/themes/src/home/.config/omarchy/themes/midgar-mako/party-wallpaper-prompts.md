@@ -1,3 +1,7 @@
+<!-- red-pen-ignore-start -->
+# Image-generation prompt sheets. The semicolons and long lines are prompt syntax
+# for the image generator; they are not prose, so the checks are deliberately suppressed here.
+
 # Final Fantasy VII party wallpaper prompts
 
 Generated with the built-in image generation tool on September 8, 2026. Saved PNG files are in `backgrounds/`. These are generated fan-art interpretations, not official game assets.
@@ -34,3 +38,5 @@ Create a finished landscape 16:10 desktop wallpaper, high-quality cinematic pain
 
 Create a finished landscape 16:10 desktop wallpaper, high-quality cinematic painterly Final Fantasy VII character art. SUBJECT: Vincent Valentine from Final Fantasy VII, adult mysterious long-haired black-haired man with a red headband and high-collared tattered red cape over a complete black outfit, golden clawed gauntlet on his left arm and gold boots. Iconic brooding three-quarter stance, cloak blowing in the wind, clawed hand visible, no weapon needed. Full body on the stone steps of the Shinra Mansion under a pale moon. COMPOSITION: Complete character and signature equipment within frame, generous clearance around head, feet and equipment. Character in right third, approximately 60 percent of frame height; wide environmental scene, broad dark negative space on left and upper quarter for desktop windows. Coherent anatomy, readable hands and equipment. STYLE: rich textured game concept illustration, beautiful restrained lighting, midnight charcoal #0b1116, steel blue #19272e, subtle Mako mint #63e6be and cyan accents, preserve character's recognizable colors. No text, lettering, logos, UI, border or watermark. No injury or gore.
 
+
+<!-- red-pen-ignore-end -->

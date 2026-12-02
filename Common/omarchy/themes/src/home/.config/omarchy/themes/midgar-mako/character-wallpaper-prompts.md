@@ -1,3 +1,7 @@
+<!-- red-pen-ignore-start -->
+# Image-generation prompt sheets. The semicolons and long lines are prompt syntax
+# for the image generator; they are not prose, so the checks are deliberately suppressed here.
+
 # Cloud and Sephiroth wallpapers
 
 Generated with the built-in image generation tool on September 8, 2026. Final images are saved under `backgrounds/`.
@@ -13,3 +17,5 @@ Landscape 16:10 desktop wallpaper: Cloud Strife from Final Fantasy VII standing 
 ## sephiroth-nibelheim.png
 
 Create a finished Final Fantasy VII desktop wallpaper, landscape 16:10. Sephiroth in the iconic Nibelheim fire scene: walking calmly toward viewer through a burning village, long straight silver hair, black leather coat, silver shoulder armor, dark trousers and boots, cold composed expression. Full body visible in right-center, character approximately 60% frame height, plenty of room above head and below boots. Masamune is a single exceptionally long slender katana held low to his side on a readable diagonal, entire blade visible with convincing grip and perspective. Flames and embers behind him frame silhouette; burning timber buildings recede into smoke, no people injured or corpses. Majestic ominous cinematic painterly game concept art with fine texture and high anatomical quality. Harmonize with dark Midgar Mako desktop theme: charcoal #0b1116 and midnight steel shadows dominate, pale cyan silver hair highlights, restrained warm amber and orange fire concentrated behind figure instead of bright full-frame fire. Left half and upper quarter smoky dark negative space. No text, logo, interface, frame or watermark.
+
+<!-- red-pen-ignore-end -->

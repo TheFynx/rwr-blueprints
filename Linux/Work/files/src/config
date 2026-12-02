@@ -1,0 +1,8 @@
+Host github.com
+  User git
+  Hostname github.com
+  PreferredAuthentications publickey
+  IdentityFile {{ .User.home }}/.ssh/work
+
+# Add corporate git hosts here as they come up; the work key
+# (~/.ssh/work, passphrase-protected) is the default identity.

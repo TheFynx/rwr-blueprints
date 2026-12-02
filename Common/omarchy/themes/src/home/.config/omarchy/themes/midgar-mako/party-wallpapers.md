@@ -1,6 +1,6 @@
 # Final Fantasy VII party wallpapers
 
-A complete solo-character collection for Midgar Mako. Cloud's solo wallpaper is from the earlier character set; the remaining eight complete the original playable party. Images use a wide desktop composition, recognizable outfits and equipment, and the theme's charcoal, steel-blue, and Mako lighting.
+A complete solo-character collection for Midgar Mako. Cloud's solo wallpaper is from the earlier character set. The remaining eight complete the original playable party. Images use a wide desktop composition, recognizable outfits and equipment, and the theme's charcoal, steel-blue, and Mako lighting.
 
 | Character | File in `backgrounds/` | Pose and setting |
 | --- | --- | --- |

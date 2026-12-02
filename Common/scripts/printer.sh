@@ -2,29 +2,14 @@
 # CUPS printer setup. Runs elevated. Idempotent: re-running converges the
 # queue instead of adding a second copy.
 #
-# Why a script and not the GNOME printer panel: the panel adds a queue with
-# whatever driver it picks for the discovered URI, and for this printer the
-# two obvious choices are both wrong in a way that is hard to diagnose:
-#
-#   * The "driverless"/IPP-Everywhere PPD paired with a socket://9100
-#     device-uri. The PPD declares application/pdf as its output, so CUPS
-#     sends raw PDF to a port that expects PJL/PCL. The printer receives
-#     bytes that are not a print job and renders whatever it can, which is
-#     how you get a page full of nonsense.
-#
-#   * The cups-filters "driverless" PPD, whose raster filter chain fails on
-#     this printer and leaves jobs stuck in "pdftopdf stopped with status 1".
-#
-# The fix is to pair a driver with the transport it was written for:
-#
-#   * Brother's own filter (brother_lpdwrapper_mfcl3780cdw) speaks PJL/PCL,
-#     so it belongs on the raw port, socket://<host>:9100.
-#   * CUPS's own "everywhere" (IPP Everywhere) PPD speaks PDF over IPP, so
-#     it belongs on ipp://<host>:631/ipp/print.
-#
-# Either pairing works; this installs both so a print works whichever
-# transport is reachable. The raw-port queue is the default because it is
-# the one that does not depend on the printer's IPP stack behaving.
+# Why a script and not the GNOME printer panel: both obvious pairings fail in
+# ways that are hard to diagnose. IPP-Everywhere over socket://9100 sends raw
+# PDF where PJL/PCL is expected (page of nonsense). The cups-filters
+# "driverless" raster chain fails and leaves jobs stopped. The fix pairs each
+# driver with its transport: Brother's own filter (PJL/PCL) on the raw port,
+# CUPS's IPP Everybody driver on ipp://. This installs both; the raw-port
+# queue is the default because it does not depend on the printer's IPP
+# stack behaving.
 set -euo pipefail
 
 # The printer's IPv4 address. DHCP will move it eventually; the mDNS name

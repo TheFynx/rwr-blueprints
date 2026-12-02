@@ -9,15 +9,14 @@ Three additional user-owned Omarchy themes:
 Switch using `omarchy theme set minecraft-deepstone` (or either other slug).
 Use `omarchy theme bg next` or the Omarchy background picker to browse scenes.
 Return to your previous theme with `omarchy theme set midgar-mako`.
-
-The palette feeds Omarchy's current built-in templates for Ghostty, Alacritty,
-Foot, Kitty, Neovim, VS Code, Helix, btop, Chromium/Brave, Obsidian, terminal
-selectors, keyboard RGB, and supported coding assistants. Each theme also
+The palette feeds Omarchy's current built-in templates. It covers Ghostty,
+Alacritty, Foot, fish starship variables, btop, GTK, and Qt. Omarchy
+regenerates these files from the palette when the theme activates.
 supplies detailed shell colors, solid deepslate panels, ore-tinted control
 states, square window/panel geometry, subtle shadows, and matching Yaru icons.
 Existing plugin layouts, input settings, fonts, and monitor setup are retained.
-Installed applications receive the integrations supported by Omarchy; application
-restarts may be needed to display their new colors.
+Installed applications receive the integrations supported by Omarchy. Application
+restarts can be needed to display their new colors.
 
 Four custom built-in ImageGen scenes are included: Overworld Sanctuary,
 Deepstone Cavern, Nether Forge, and End Observatory. Original generation resolution was
@@ -36,19 +35,19 @@ https://github.com/xinntao/Real-ESRGAN
 
 Minecraft now includes a custom inventory lock layout with pixel clock,
 health hearts, nine-item hotbar and the plugin's original password/fingerprint
-controls; a grass-block menu logo; pixel folder/app icons with inherited
-fallback coverage; GTK 3/4 and libadwaita colors with square beveled controls; matching Qt 5/6
-Fusion palettes and stylesheets; and Creeper screensaver branding.
+controls. A grass-block menu logo. Pixel folder/app icons with inherited
+fallback coverage. GTK 3/4 and libadwaita colors with square beveled controls. Matching Qt 5/6
+Fusion palettes and stylesheets. And Creeper screensaver branding.
 
 Integration is applied by `~/.config/omarchy/hooks/theme-set.d/90-minecraft-integration`
 and restored when selecting another theme. A post-boot hook reapplies the
 selected Minecraft integration after login. State backups are kept under
 `~/.local/state/omarchy/minecraft-integration/`. The shared implementation is
-`~/.config/omarchy/minecraft-integration/apply.py`; the custom lock design is
+`~/.config/omarchy/minecraft-integration/apply.py`. The custom lock design is
 `~/.config/omarchy/lock-designs/Minecraft.qml`, and the user-owned menu clone
 is `~/.config/omarchy/plugins/levi.menu/`.
 
-The display font is Press Start 2P (SIL Open Font License); body/editor fonts
+The display font is Press Start 2P (SIL Open Font License). Body/editor fonts
 remain readable. Qt integration uses the small qt5ct/qt6ct packages. Reopen
 existing GTK/Qt application windows to load their new application styles.
 The lock layout does not alter authentication or replace PAM handling.

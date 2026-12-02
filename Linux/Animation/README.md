@@ -33,7 +33,7 @@ is the default for headless runs without `--config-name`. Direct selection of
 
 Two applications are documented but **not** provisioned: DaVinci Resolve
 (free) and bibisco Community Edition. Their AUR recipes expect a vendor
-installer ZIP staged by hand, which halts an unattended run; see
+installer ZIP staged by hand, which halts an unattended run. See
 [Manual installs](#manual-installs) for the how-to.
 
 The production packages are unprofiled: no `--profile` is needed. This tree
@@ -43,22 +43,21 @@ mounts. Project storage paths and color transforms remain project choices.
 
 ## Before provisioning
 
-- Update the underlying Omarchy system first; Arch partial upgrades are unsupported.
+- Update the underlying Omarchy system first. Arch partial upgrades are unsupported.
 - The driver declaration uses `nvidia-open-dkms` and `linux-headers` for the stock
   `linux` kernel. For LTS/Zen/custom kernels, replace/add matching kernel headers
   before applying. Older NVIDIA GPUs need a compatible legacy driver and CUDA
-  stack; do not apply this driver declaration to them.
+  stack. Do not apply this driver declaration to them.
 - `unreal-engine` builds from source. Link your Epic and GitHub accounts and
   accept the repository invitation using [Epic's instructions](https://www.unrealengine.com/en-US/ue-on-github).
   Ensure the build user can access `EpicGames/UnrealEngine` with the authentication
   method expected by the current AUR PKGBUILD. RWR's SSH key enrollment alone
   does not grant Epic repository access. Review the PKGBUILD and its current
-  storage/build requirements; leave substantial free space for source and build
+  storage/build requirements. Leave substantial free space for source and build
   artifacts. The initial build is large and slow.
 
-Unreal Engine access is the only vendor prerequisite to the AUR pass.
-DaVinci Resolve and bibisco CE are installed manually after provisioning;
-see [Manual installs](#manual-installs).
+DaVinci Resolve and bibisco CE are installed manually after provisioning.
+See [Manual installs](#manual-installs).
 
 ## Apply
 
@@ -101,26 +100,24 @@ ffmpeg -encoders | rg nvenc
   and restart it, as described in the [OpenToonz documentation](https://github.com/opentoonz/opentoonz_docs/blob/master/source/using_ffmpeg_with_opentoonz.rst).
 - In Resolve, if you installed it manually, confirm the NVIDIA GPU and CUDA
   processing mode in Preferences → Memory and GPU. Resolve's Linux codec
-  availability depends on edition and version; FFmpeg provides a separate
+  availability depends on edition and version. FFmpeg provides a separate
   transcoding path for incompatible media.
 - Git LFS is registered for the user by the setup script. Select tracking patterns
-  per production repository; the blueprint does not rewrite existing asset history.
+  per production repository. The blueprint does not rewrite existing asset history.
 
 Validation checks blueprint structure and imports, not successful vendor builds,
 GPU hardware compatibility, or live rendering. This tree was validated and its
-package processor checked in dry-run mode; application installs have not been run.
+package processor checked in dry-run mode. Application installs have not been run.
 
 Manuskript stores projects locally and works offline. No cloud account or
 hosted story service is configured by this build.
 
 ## Manual installs
-
-Install these after the blueprint completes. Both recipes download nothing:
-the AUR build expects a vendor installer ZIP you stage by hand, and keeping
-that decision outside RWR is what lets the blueprint run unattended.
-
-### DaVinci Resolve (free)
-
+Install these after the blueprint completes. Both recipes download nothing.
+The AUR build expects a vendor installer ZIP that you stage by hand. Keeping
+the vendor ZIP out of provisioning is the point: the payload stays auditable
+and the vendor license stays with you. See [Manual installs](#manual-installs)
+for the staging steps.
 1. Download the Linux installer ZIP from the
    [Blackmagic support page](https://www.blackmagicdesign.com/support/family/davinci-resolve-and-fusion).
 2. With yay available, fetch the recipe: `cd ~/.cache/yay && yay -G davinci-resolve`.

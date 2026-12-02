@@ -4,8 +4,8 @@ My personal system configuration blueprints for [RWR](https://github.com/fynxlab
 
 ## Structure
 
-Everything is CUE. One `manifest.cue` at the root lists a configuration per
-machine shape; `rwr` picks the right one from the detected OS/distro.
+Everything is CUE. One `manifest.cue` at the root lists a configuration for
+each machine shape. `rwr` picks the right one from the detected OS/distro.
 
 ```bash
 rwr-blueprints/
@@ -18,6 +18,7 @@ rwr-blueprints/
 │   ├── Arch/              # general Arch family (PrismLinux Desktop matches here)
 │   ├── Animation/         # explicit Omarchy NVIDIA animation workstation
 │   ├── Omarchy/           # opinionated distro: thin overlay, imports Arch bases
+│   ├── Work/              # office Lenovo (Omarchy): fleet-driven guards, minimal AUR
 │   ├── Debian/            # apt: Common/packages/debian + vendor repos + cargo/go/npm/pipx
 │   ├── Ubuntu/            # same tree shape as Debian, distro: ubuntu
 │   ├── PopOS/             # Pop!_OS
@@ -40,6 +41,21 @@ rwr all --init-file https://github.com/TheFynx/rwr-blueprints
 rwr validate --blueprints Arch
 ```
 
+Fresh machine, one command: rwr's installer installs the binary over the
+manifest's configuration picker, then hands over to
+`rwr all --init-file ...` as the invoking user. Add `--config-name work` to
+skip the picker. Or use this repo's `setup.sh`. It installs rwr if missing,
+asks which machine the run is for, and collects that run's variables up
+front. The work git identity defaults and optional GPG key generation ride
+along. It then opens the same picker:
+identity defaults, optional GPG key generation) and then opens the same
+picker:
+
+```bash
+./setup.sh
+# or fresh: bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/main/setup.sh)
+```
+
 ### Username
 
 The account the users blueprints shape defaults to `levi`, declared as
@@ -58,9 +74,9 @@ extras (Cosmic wallpaper paths, PopOS gsettings entries) still carry literal
 
 ### Profiles (Arch workstation)
 
-Profiles gate machine-specific bits. Profiles are **opt-in** in current rwr:
+Profiles gate machine-specific bits. Profiles are **opt-in** in current rwr.
 `rwr all` without `--profile` applies only base items (entries with no
-`profiles` field), naming a profile adds its entries on top, and
+`profiles` field). Naming a profile adds its entries on top, and
 `--profile all` applies everything. So `ai`-gated items (ollama and friends)
 stay off a machine until its run names the profile.
 
@@ -83,63 +99,60 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `ai`         | local AI tools: brew ollama + gemini-cli, ollama service and the qwen3.8:27b-mlx pull (macOS), ollama-rocm (Arch) |
 | `data-drives`| /drives/{home,games,storage} fstab mounts + home symlinks  |
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
-| `laptop`     | power management (tlp, powertop); Omarchy Framework sleep fixes: logind sleep-key + clamshell-lid suspend ignores (`30-debug-and-lid.conf`), shell.json idle/blank convergence |
+| `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |
 | `printer`    | CUPS queues for the office Brother MFC-L3780CDW            |
-
-`data-drives` hardcodes this machine's drive UUIDs — never enable it on a
+`data-drives` hardcodes this machine's drive UUIDs. Never enable it on a
 different machine. It mounts the three data disks and symlinks
 `Documents Downloads Pictures Videos adhoc backgrounds git` from
 `/drives/home/levi/` into `$HOME`.
 
 `printer` points CUPS at the office Brother MFC-L3780CDW. It installs the
 vendor driver (`brother-mfc-l3780cdw`) plus `cups-filters`/`cups-browsed`,
-then creates two queues: `Brother-MFC-L3780CDW` (Brother's own PJL/PCL filter
-over the raw port `socket://<ip>:9100`, the default) and
-`Brother-MFC-L3780CDW-IPP` (CUPS's IPP Everywhere driver over
-`ipp://<ip>:631/ipp/print`). The script is idempotent, removes queues left
-by the printer panel, and skips cleanly when the printer is unreachable —
-re-run it after power-cycling the printer to finish a setup that was
-interrupted.
+then creates two queues. `Brother-MFC-L3780CDW` uses Brother's own PJL/PCL
+filter over the raw port `socket://<ip>:9100` and is the default.
+`Brother-MFC-L3780CDW-IPP` uses CUPS's IPP Everywhere driver over
+`ipp://<ip>:631/ipp/print`. The script is idempotent and removes queues left
+by the printer panel. It skips cleanly when the printer is unreachable.
+Re-run it after power-cycling the printer to finish an interrupted setup.
 
-Do not add this printer through the GNOME printer panel: it picks a
-driver/transport pairing that cannot work (an IPP driver on the raw port
-sends raw PDF where the printer expects PJL/PCL, which prints garbage).
-Override the address with `PRINTER_IP=...` and the paper size with
-`PRINTER_MEDIA=...`.
+Do not add this printer through the GNOME printer panel. It pairs an IPP
+driver with the raw port. That combination sends raw PDF where the printer
+expects PJL/PCL, and it prints garbage. Override the address with
+`PRINTER_IP=...`. Override the paper size with `PRINTER_MEDIA=...`.
 
 ### Omarchy laptop (Framework) sleeps
 
 Three real causes surfaced on the Framework running clamshell on AC, and the
 fixes are now part of the Omarchy tree. logind's `HandleSuspendKey` default
-(suspend) fires on any sleep-key press, and the 2.4G keyboard/mouse receivers
-fire phantom presses mid-use — the machine slept with no idle event and no
-lid event in the log. `HandleLidSwitchExternalPower` suspends a closed lid as
-soon as the external display goes away, and the lock screen blanking its
-display after `blankMs` is exactly that trigger: lock, blank, suspend, every
-time. And omarchy's own idle timings were reconciled to values that blank
-within minutes no matter what the settings panel said.
+(suspend) fires on any sleep-key press. The 2.4G keyboard and mouse
+receivers fire phantom presses mid-use, so the machine slept with no idle
+event and no lid event in the log. `HandleLidSwitchExternalPower` suspends a
+closed lid as soon as the external display goes away. And the lock screen
+blanks its display after `blankMs`, which is that exact trigger. Lock,
+blank, suspend, every time. Omarchy's own idle timings were reconciled to
+values that blank within minutes, no matter what the settings panel said.
 
 `scripts/laptop-power.cue` (`--profile laptop`) carries the machine-specific
-half: `laptop-logind.sh` writes
-`/etc/systemd/logind.conf.d/30-debug-and-lid.conf` (sleep-key ignore,
-lid-on-AC ignore, battery lid-close still suspends, logind debug left on while
-the intermittent suspender is watched for) and never restarts
-`systemd-logind` while a graphical session is live — restarting logind tears
-the seat down and the desktop dies with it, so a provisioned machine picks
-the file up at the next boot. `laptop-idle.sh` converges an already-used
+half. `laptop-logind.sh` writes
+`/etc/systemd/logind.conf.d/30-debug-and-lid.conf` with the sleep-key ignore,
+the lid-on-AC ignore, battery lid-close still suspending, and logind debug
+left on while the intermittent suspender is watched. It never restarts
+`systemd-logind` while a graphical session is live: restarting logind tears
+the seat down and the desktop dies with it. A provisioned machine picks the
+file up at the next boot. `laptop-idle.sh` converges an already-used
 machine's `shell.json` (idle 600/900, lock-explorer `blankMs` 60000) without
 hand edits. The corrected timings themselves (screensaver 600, lock 900,
-blank 60 s — lock fires five minutes after the 10-minute screensaver, and
-only while the screensaver is still showing) are declared in
-`configuration/omarchy.cue`, which rwr reconciles every machine to, so the
+blank 60 s) are declared in `configuration/omarchy.cue`. The lock fires five
+minutes after the 10-minute screensaver, and only while the screensaver is
+still showing. rwr reconciles every machine to these values, so the
 panel-set values and blueprint no longer fight.
 
 ### Omarchy (Hyprland)
 
 [Omarchy](https://github.com/omacom-io/omarchy) is DHH's Arch + Hyprland distro.
-The Omarchy tree uses RWR's configuration processor for targeted desktop state:
-plugins and their settings, shell idle timers, the active theme, default apps,
-and a theme hook. Ordinary file blueprints keep the user-owned Hyprland bindings,
+The Omarchy tree uses RWR's configuration processor for targeted desktop
+state. It covers plugins and their settings, shell idle timers, the active
+theme, default apps, and a theme hook. Ordinary file blueprints keep the user-owned Hyprland bindings,
 workspace and corner-placement helpers, menu extension, and Topgrade config.
 Machine-specific monitor settings remain outside this tree.
 
@@ -156,24 +169,30 @@ The overlay has no profile gate: selecting Omarchy already chooses it, so
 | `Super+Ctrl+numpad 7/9/1/3` | Tile window in a corner, either Num Lock state |
 
 [Common/omarchy/themes](Common/omarchy/themes/README.md) owns all desktop themes
-and their shared integration for both Omarchy and Animation. Midgar Mako retains
-its complete theme and 14 Real-ESRGAN-upscaled wallpapers; Minecraft adds Deepstone (the default),
-Nether and End with four shared 4K wallpapers, GTK/Qt palettes, pixel icons, inventory lock design, menu logo and centered Creeper branding.
-The Minecraft wallpapers, font and hooks are stored once rather than repeated
-in each build or palette. Midgar does not include a screensaver. Every apply runs
-`retire-midgar-screensaver.sh`, which removes a leftover launcher, `levi.idle`
-clone, branding hook, or theme copy and otherwise changes nothing. The shared
-appearance configuration activates Minecraft Deepstone, and the desktop selects Brave, Ghostty, and
-VS Code as the default browser, terminal, and editor. It installs and configures Exposé, Workspace Switcher, and Lock Screen
-Explorer while retaining Omarchy's stock workspace and idle plugins. Idle uses
-a 300-second screensaver timer and a 360-second lock timer; no custom idle clone
-or complete `shell.json` copy is maintained. Hyprland uses a software cursor and
-puts the pointer back when the screensaver window closes or the machine resumes,
-because Omarchy's screensaver hides it and suspend drops the hardware cursor.
+and their shared integration for both Omarchy and Animation. Midgar Mako
+retains its complete theme and 14 Real-ESRGAN-upscaled wallpapers. Minecraft
+adds Deepstone (the default), Nether, and End. Those three add four shared
+4K wallpapers, GTK/Qt palettes, pixel icons, and an inventory lock design,
+plus a menu logo and centered Creeper branding. The Minecraft wallpapers,
+font and hooks are stored once instead of repeated per build or palette.
+Midgar includes no screensaver. Every apply runs `retire-midgar-screensaver.sh`,
+which removes a leftover launcher, a `levi.idle` clone, a branding hook, or
+a theme copy, and otherwise changes nothing.
+
+The shared appearance configuration activates Minecraft Deepstone. The
+desktop selects Brave, Ghostty, and VS Code as default browser, terminal,
+and editor. It installs and configures Exposé, Workspace Switcher, and Lock
+Screen Explorer while retaining Omarchy's stock workspace and idle plugins.
+Idle uses a 300-second screensaver timer and a 360-second lock timer. No
+custom idle clone and no complete `shell.json` copy is maintained.
+
+Hyprland uses a software cursor. It puts the pointer back when the
+screensaver window closes, or when the machine resumes. Omarchy's screensaver
+hides the pointer, and suspend drops the hardware cursor.
 
 The `ssh_keys` processor runs first on every provisioning pass, creates
 `~/.ssh/git` if missing, and uploads its public key through RWR's GitHub
-authentication prompt. An existing private key is reused; an old bootstrap
+authentication prompt. An existing private key is reused. An old bootstrap
 marker cannot skip GitHub enrollment.
 No SSH key or secret is stored in this repository.
 
@@ -227,14 +246,14 @@ rwr run credentials --profile gpg-backup       # explicitly selected backup
 
 The trusted `personal-vault` connection uses Bitwarden. Create a Login item
 named `gpg-signing` with the signing key's passphrase in its password field.
-Restore expects its `private.asc` attachment; backup exports the existing
-local key and uploads the declared private/public attachments, plus a
+Restore expects a `private.asc` attachment. Backup exports the existing
+local key and uploads the declared public and private attachments, plus a
 revocation certificate when present. RWR verifies each replacement by
 downloading it before deleting the previous attachment.
 
 The shared [native tasks](Common/credentials/gpg.cue) replace the old GPG
 shell scripts. RWR handles installation, login/MFA, and unlock when explicitly
-requested. Sessions remain private to the run; no `BW_SESSION` export or
+requested. Sessions remain private to the run. No `BW_SESSION` export and no
 passphrase exposure to scripts is required. An existing local signing key
 avoids vault access during restore. Ownertrust and Git signing are explicit
 settings in the restore task.
@@ -242,11 +261,11 @@ settings in the restore task.
 The expected fingerprint is
 `4B01A781536D3A8A05D65E63E5A290E73B0C6040`. The provider, attachment
 bindings, passphrase declaration, fingerprint, and native tasks are kept
-together in the shared credential blueprint. Update that file when rotating
-keys.
+together in the shared credential blueprint. Update that file at key
+rotation.
 
 See [credential setup details](Common/credentials/README.md). Existing vault
-items are retained; migration does not delete vault data or imported keys.
+items are kept. Migration deletes no vault data and no imported keys.
 
 ### nvim / AstroNvim
 

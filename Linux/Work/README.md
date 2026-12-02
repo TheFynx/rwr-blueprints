@@ -1,0 +1,277 @@
+# Work laptop (the office Lenovo, Omarchy)
+
+The office-machine tree. On an Omarchy install, select it with
+`--config-name work` on the `rwr-blueprints` manifest. It sits beside
+`Omarchy` and `Animation` in `manifest.cue` and reuses the shared `Common/`
+base. No forks of content that lives once already.
+
+## What this tree is
+
+- Packages, kept minimal. The approved work stack from the email. Some names
+  differ because upstream moved:
+  - The email names `opencode`. That AUR package is gone. The maintained
+    name is `opencode-bin` (opencode's core team keeps it current, and it
+    provides `opencode`).
+  - `llama.cpp` exists in neither the official repos nor as a plain AUR
+    package. Only `-git` variants exist. This machine is NVIDIA, so the
+    pick is `llama.cpp-cuda-git` plus `ollama-cuda`. Both stay off until a
+    run names `--profile ai`.
+  - `crush-bin` (Charm's terminal coding agent) was added by decision. It is
+    not in the email, and its AUR package is kept current by Charm.
+- AUR is allowed but minimal: `brave-origin-bin`, `visual-studio-code-bin`,
+  `opencode-bin`, `crush-bin`, plus the `ai`-gated one.
+- Local AI only, no hosted keys. Ollama runs locally. The aur-sleuth audit
+  backend points at `http://localhost:11434/v1` with model `llama3.1:8b`,
+  one job at a time, audit failures non-fatal. Nothing here configures a
+  hosted API. Ollama Cloud stays a manual step for personal machines only.
+- No work identity in the repo. The work git identity is passed at run time
+  as `RWR_*` variables. Nothing to leak. Nothing to rotate in git.
+- Updates stay boring on purpose. There is no approved-software list: Fleet
+  inventories everything. This tree installs nothing exotic and adds exactly
+  one non-distro repo, aurguard's signed repo.
+
+## Fleet requirements and how they are checked
+
+| Check | Where in the tree |
+|---|---|
+| Full disk encryption at install | Installer decision, done by hand. `scripts/luks-audit.sh` re-verifies on every pass: root must sit on LUKS, or the run fails loudly |
+| Every SSH key passphrase-protected | `ssh_keys/work.cue` omits `no_passphrase` on purpose, so ssh-keygen prompts (interactive default). The entry pins `interactive: true`, so even a non-interactive run cannot mint an unencrypted key. `scripts/ssh-passphrase-guard.sh` re-checks every key in `~/.ssh` each pass |
+| Password-protected lock, 30 min or less | `configuration/omarchy.cue` sets `idle: {screensaver: 1500, lock: 1800}`. Lock-explorer replaces the stock lock service but cannot end a lock: only the PAM-backed password, fingerprint, face, or FIDO2 field does. Blanking the display after lock never loosens it |
+| ufw enabled | `scripts/ufw-hardening.sh` sets deny-in and allow-out, then runs `ufw --force enable`. It is idempotent. `services/services.cue` enables and starts the `ufw` unit |
+| Work identity present for a run | `scripts/git-identity-guard.sh` requires `RWR_WORKGITNAME` and `RWR_WORKGITEMAIL`. It also validates the optional `RWR_WORKGITKEY` fingerprint shape before the files stage deploys anything |
+
+## Deliberately NOT in this tree
+
+- No work identity. No work name, email, GPG fingerprint, or signing key
+  in the tree anywhere. `~/.gitconfig-work` is a template filled at run
+  time, and a run without the required variables fails loudly.
+- Nothing installs or configures Fleet, 1Password, or Bitwarden. Those are
+  post-onboarding steps, done by hand (see below).
+- Gaming: steam, protontricks, protonup-qt, gameconqueror, pince, and the
+  wine and steam fish functions. Capture and networking: tailscale,
+  bandwhich, and the sniff and httpdump aliases.
+- Also: virtualbox and personal media and hobby apps. The `data-drives` and
+  `printer` profiles. The `radeon` and `cosmic` profiles. The Bitwarden
+  `personal-vault` credentials flow. The clones of `FynxLabs/rwr` and the
+  blueprint repo as git blueprints. The `TheFynx/cli` (`fynx`) build.
+  Also: `DOCKER_CONTENT_TRUST=0`, and the `no_passphrase` personal-GitHub
+  SSH key.
+- No GPU driver packages. Omarchy owns its own GPU stack. rwr only adds the
+  AI runtime variants under `ai`, at the application level, with no kernel
+  modules.
+- The personal lid and sleep-key ignores from `--profile laptop` are not
+  carried over. On the work laptop, lid close and the sleep key keep the
+  distro defaults, and locking stays with the 30-minute idle timer.
+
+## Profiles
+
+| Profile | What it gates |
+|---|---|
+| `ai` | `ollama-cuda` (pacman) and `llama.cpp-cuda-git` (AUR). Opt-in: a plain `rwr all` run without it. crush auto-discovers a local ollama when one is running |
+
+## Work git identity: run-time variables
+
+Personal identity stays the default in `~/.gitconfig`. The work identity
+applies per directory through an included file:
+
+```
+~/.gitconfig          [includeIf "gitdir:~/git/arch/"] path = ~/.gitconfig-work
+~/.gitconfig-work     template: rendered from run-time RWR_* variables
+```
+
+| Variable | Required | Effect |
+|---|---|---|
+| `RWR_WORKGITNAME` | yes | `[user] name` in work directories |
+| `RWR_WORKGITEMAIL` | yes | `[user] email` in work directories |
+| `RWR_WORKGITKEY` | optional | Work GPG fingerprint. When set, rwr writes `signingkey` and turns on `[commit] gpgsign`. When absent, signing stays explicitly off so work commits never try to sign with the personal key |
+
+Mechanism: any `RWR_`-prefixed env var lands in `.UserDefined` and beats the
+deliberately empty defaults in `Linux/Work/init.cue`. `git-identity-guard.sh`
+runs before the files stage. It stops the run with instructions when the
+required two are missing. Templates also render with strict missing-key
+handling as a second net. Validate passes regardless.
+
+A full run:
+
+```bash
+RWR_USERNAME=levi \
+RWR_WORKGITNAME='Levi Smith' \
+RWR_WORKGITEMAIL='you@work' \
+RWR_WORKGITKEY='<40-char hex fingerprint, once the work key exists>' \
+rwr all --init-file ./manifest.cue --config-name work
+```
+
+Re-runs with the same variables regenerate `~/.gitconfig-work`. Hand edits
+between runs get overwritten. The file is machine-local state, not a repo
+artifact. If the work repo directory changes from `~/git/arch/`, edit the
+includeIf gitdir in `files/src/.gitconfig` (see README in the repo).
+
+## Work GPG key (after onboarding, outside rwr)
+
+Until `RWR_WORKGITKEY` is passed, work commits are unsigned. Either adjust
+the existing key or cut a new one. Then pass the fingerprint at run time.
+
+New key for the work email:
+
+```bash
+gpg --full-gen-key        # choose ed25519; name + WORK email + sign-only usage
+gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}'
+gpg --armor --export <NEW-FPR>
+```
+
+Add the work UID to the existing key:
+
+```bash
+gpg --edit-key 4B01A781536D3A8A05D65E63E5A290E73B0C6040
+#   adduid          Real name + WORK email
+#   uid N           select the new UID
+#   primary         make it the primary identity
+#   save
+```
+
+The fingerprint stays the same. The key did not change, only its identities.
+
+Remove superseded work UIDs later, once the new email and key exist:
+
+```bash
+gpg --edit-key <KEY>
+#   uid N       select the old work UID
+#   deluid      removes the UID, not the key material
+#   save
+gpg --send-keys <KEY>   # and rotate the published copy wherever it lives
+```
+
+Wire-up after the key exists:
+
+```bash
+gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}'
+# re-run rwr with RWR_WORKGITKEY=<fpr>: this regenerates ~/.gitconfig-work
+# with signingkey set and [commit] gpgsign = true
+git -C ~/git/arch commit --dry-run -S   # verify the work identity signs
+```
+
+## Post-onboarding (by hand, NOT in rwr)
+
+1. Fleet agent. Package and steps come from the company Notion.
+2. 1Password. Company install.
+3. Google account. Browser login in brave-origin.
+4. GitHub access. Add `~/.ssh/work.pub` to the work GitHub account. rwr does
+   not enroll it anywhere. The personal account must not get it.
+5. Work GPG key. Option A or B above, then a re-run with `RWR_WORKGITKEY` to
+   switch signing on.
+6. Ollama sign-in or API key. See the AI keys section below.
+
+## Crush (terminal coding agent)
+
+Installed as `crush-bin` (AUR, Charm's own maintainer). Local-first and
+keyless against a running ollama. No crush config is required for the
+default path: crush auto-discovers local ollama models on
+`localhost:11434`. Sessions start fresh per working directory. Run `crush -C`
+to continue the most recent one, or `crush -s <id>` to resume a named
+session.
+
+Audit trail: every session and every message carries `created_at`,
+`updated_at`, and, for agent turns, `finished_at` timestamps in its local
+SQLite store. Timestamps are unix seconds with one-second resolution, not
+milliseconds. Third-party parsers often get that wrong. Reading what ran
+when:
+
+```bash
+sqlite3 ~/.crush/*.db \
+  "SELECT id, title, datetime(updated_at, 'unixepoch', 'localtime') AS last_active,
+          message_count, cost
+   FROM sessions ORDER BY updated_at DESC LIMIT 10;"
+```
+
+The TUI does not paint clocks per message. The database is the record.
+
+When an ollama-cloud key is wanted, do it on personal machines only. The
+work policy keeps hosted endpoints off work machines. Crush has no built-in
+ollama-cloud provider yet, see charmbracelet/crush issue 3129. It works
+through a user-level provider config. Create the key at
+`ollama.com/settings/keys`, then export it for fish, stored by fish itself,
+not in this repo:
+
+```fish
+set -Ux OLLAMA_API_KEY <key>     # fish universal variable, persists locally
+```
+
+Point crush at the cloud endpoint by adding a provider in
+`~/.config/crush/crush.json`. This tree ships no crush config. The cloud
+add is a manual choice for a personal machine:
+
+```json
+{
+  "$schema": "https://charm.land/crush.json",
+  "providers": {
+    "ollama-cloud": {
+      "name": "Ollama Cloud",
+      "type": "openai-compat",
+      "base_url": "https://ollama.com/v1/",
+      "api_key": "$OLLAMA_API_KEY",
+      "auto_discovery": true
+    }
+  }
+}
+```
+
+## AI keys: where they live and how to update them
+
+| Tool | Key location | How to update |
+|---|---|---|
+| ollama (local service) | Server keypair `/usr/share/ollama/.ollama/id_ed25519(.pub)`. Interactive user copy at `~/.ollama/id_ed25519(.pub)` | The local server takes no API key. For ollama cloud models through localhost, run `ollama signin` and restart `ollama.service`. On 401 errors: the running daemon's key in `/usr/share/ollama/.ollama/` is the one linked to the account, not the `~/.ollama` copy from your shell |
+| Direct cloud clients (crush ollama-cloud, curl) | env var `OLLAMA_API_KEY`. fish: `set -Ux OLLAMA_API_KEY ...`. bash: `~/.exports` or per-session export | Create or rotate at `ollama.com/settings/keys`, then update the env var. Verify with `echo $OLLAMA_API_KEY` |
+| crush ollama-cloud provider | `~/.config/crush/crush.json`, field `api_key: "$OLLAMA_API_KEY"` | The config references the env var. Rotate the key at ollama.com and update the env var. The config file never changes |
+| aur-sleuth (provisioned by this tree) | `~/.config/aur-sleuth.conf` | Deliberately the local backend. The `OPENAI_API_KEY = ollama` line is a placeholder, because the local server checks no key. Touch this file only to move the audit backend somewhere else, including removing a hosted key by restoring the placeholder |
+| ollama models cache (informational) | `~/.ollama/models` | Size grows with models. Nothing secret lives here |
+
+## Running
+
+Fast track: run `./setup.sh`. On a fresh machine, run
+`bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/main/setup.sh)`.
+The script installs rwr if missing, asks what the run is for, and fills the
+work identity variables. Defaults are shown, and the GPG key can be
+generated in place. It then hands over to the manifest picker, where you
+select `work`. Secrets are never collected. ssh-keygen prompts for the
+ssh-key passphrase during the run, and GPG passphrases stay with the agent.
+
+One command from a fresh Omarchy install: install rwr and land on the
+manifest's configuration picker. The installer escalates only for the binary
+install. rwr then runs as the invoking user, so the home it shapes is yours:
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/freehold-digital/rwr/refs/heads/master/install.sh) \
+  --init-file TheFynx/rwr-blueprints
+```
+
+To skip the picker and run the work tree directly, add `--config-name work`.
+
+Manual equivalents:
+
+```bash
+# Validate the tree (no changes; identity vars render empty here, which is fine):
+rwr validate --blueprints Linux/Work
+
+# Dry run (needs the work identity like a real run):
+RWR_WORKGITNAME='Levi Smith' RWR_WORKGITEMAIL='you@work' \
+  rwr all --init-file ./manifest.cue --config-name work --dry-run
+
+# Real run (Omarchy machine, after the encrypted install and first login):
+RWR_WORKGITNAME='Levi Smith' RWR_WORKGITEMAIL='you@work' \
+  rwr all --init-file ./manifest.cue --config-name work
+```
+
+On rwr 0.6.x, init-file `variables.userDefined` does not reach templates
+(viper lowercases the keys on every version, so an uppercase reference never
+matches). The env-var path is unaffected. This tree's users blueprint no
+longer depends on it: it targets `.User.username`, the invoking account. A
+plain run works without any username variable.
+
+A run without `RWR_WORKGITNAME` or `RWR_WORKGITEMAIL` fails loudly. Real
+runs stop at `scripts/git-identity-guard.sh`. Dry runs stop at the strict
+template render. That is the intended behavior: the repo holds no work
+identity.
+
+The `git` processor is absent from this tree's init order on purpose. No
+personal repos get cloned. The blueprint repo itself is fetched by
+`--init-file`.
