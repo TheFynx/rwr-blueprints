@@ -228,7 +228,7 @@ add is a manual choice for a personal machine:
 ## Running
 
 Fast track: run `./setup.sh`. On a fresh machine, run
-`bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/main/setup.sh)`.
+`bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/master/setup.sh)`.
 The script installs rwr if missing, asks what the run is for, and fills the
 work identity variables. Defaults are shown, and the GPG key can be
 generated in place. It then hands over to the manifest picker, where you

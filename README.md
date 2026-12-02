@@ -53,7 +53,7 @@ picker:
 
 ```bash
 ./setup.sh
-# or fresh: bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/main/setup.sh)
+# or fresh: bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/master/setup.sh)
 ```
 
 ### Username
