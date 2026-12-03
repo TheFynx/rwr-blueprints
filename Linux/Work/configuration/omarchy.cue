@@ -47,8 +47,18 @@ configurations: [{
             }
         },
         {
-            id: "io.github.twiking.omasettings"
-            source: {git: "https://github.com/twiking/omasettings.git"}
+            id: "mirador"
+            source: {git: "https://github.com/sanjyay/Mirador.git"}
+            enabled: true
+        },
+        {
+            id: "io.github.mtolhuys.theme-manager"
+            source: {git: "https://github.com/mtolhuys/omarchy-theme-manager.git"}
+            enabled: true
+        },
+        {
+            id: "io.github.twiking.omacontrol"
+            source: {git: "https://github.com/twiking/omacontrol.git"}
             enabled: true
         },
         {
