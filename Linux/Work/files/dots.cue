@@ -1,22 +1,11 @@
-// Authoritative work dotfile deployment: the full personal Omarchy set,
-// straight from Common. Sources resolve against THIS tree, so "./src/" is
-// Work-owned and "../../../Common/..." is shared content referenced, not
-// copied.
-//
-// Three deliberate deviations from the personal set:
-//   - Gaming fish helpers (_steamapps, steamid, winedpi, winerun) do not
-//     deploy; steam is not installed.
-//   - .exports and config.fish are Work copies of the Common files with the
-//     DOCKER_CONTENT_TRUST=0 line removed (fleet inventories docker usage).
-//   - The ssh config names the WORK key (~/.ssh/work), no personal GitHub
-//     enrollment. nvim stays stock: Common's lazy-lock is not deployed.
+// Work dotfiles: the full personal Omarchy set, COPIED into this tree.
+// Work-only deviations, in ./src/: .exports and config.fish carry no
+// DOCKER_CONTENT_TRUST (fleet inventories docker usage), the ssh config names
+// the work key, the ssh key and .ssh enrollment are not shared, and the work
+// identity files (.gitconfig-work) ride alongside. No steam/wine fish
+// functions; nvim stays stock (no lazy-lock).
 {
 	"templates": [
-		// Personal identity by default (template with the shared variable set);
-		// the work identity applies inside ~/git/arch/ via the includeIf block.
-		// .gitconfig-work is a template too: rwr fills it from run-time
-		// RWR_WORKGITNAME / RWR_WORKGITEMAIL / RWR_WORKGITKEY variables
-		// (scripts/git-identity-guard.sh checks before anything deploys).
 		{
 			"action": "create",
 			"name": ".gitconfig",
@@ -50,34 +39,33 @@
 		{
 			"action": "create",
 			"name": ".path",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
 		{
 			"action": "create",
 			"name": ".bashrc",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
 		{
 			"action": "copy",
 			"name": ".profile",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
 		{
 			"action": "copy",
 			"name": ".gitignore",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
 		{
 			"action": "copy",
 			"name": ".aliases",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
-		// Work copy of the Common .exports with DOCKER_CONTENT_TRUST=0 removed.
 		{
 			"action": "copy",
 			"name": ".exports",
@@ -87,19 +75,19 @@
 		{
 			"action": "copy",
 			"name": ".functions",
-			"source": "../../../Common/linux-dotfiles/",
+			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"
 		},
 		{
 			"action": "copy",
 			"name": "starship.toml",
-			"source": "../../../Common/fish/",
+			"source": "./src/fish/",
 			"target": "{{ .User.home }}/.config/"
 		},
 		{
 			"action": "copy",
 			"name": "fish_variables",
-			"source": "../../../Common/fish/",
+			"source": "./src/fish/",
 			"target": "{{ .User.home }}/.config/fish/"
 		},
 		{
@@ -115,30 +103,27 @@
 				"ls.fish",
 				"man.fish"
 			],
-			"source": "../../../Common/fish/functions/",
+			"source": "./src/fish/functions/",
 			"target": "{{ .User.home }}/.config/fish/functions/"
 		}
 	],
 	"directories": [
-		// Terminal configs straight from Common app-configs.
 		{
 			"action": "copy",
 			"name": "ghostty",
-			"source": "../../../Common/files/src/.config/ghostty",
+			"source": "./src/app-src/.config/ghostty",
 			"target": "{{ .User.home }}/.config/ghostty"
 		},
 		{
 			"action": "copy",
 			"name": "alacritty",
-			"source": "../../../Common/files/src/.config/alacritty",
+			"source": "./src/app-src/.config/alacritty",
 			"target": "{{ .User.home }}/.config/alacritty"
 		},
-		// Desktop carry-over: Hyprland bindings/lua, launcher menu extension
-		// and Topgrade config live once in the Omarchy tree (omarchy-src).
 		{
 			"action": "copy",
 			"name": "omarchy-desktop",
-			"source": "../../Omarchy/files/omarchy-src/",
+			"source": "./src/omarchy-src/",
 			"target": "{{ .User.home }}/"
 		}
 	]

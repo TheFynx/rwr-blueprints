@@ -83,5 +83,21 @@ configurations: [{
     defaults: {browser: "brave-origin", terminal: "ghostty", editor: "code"}
 }, {
     tool: "omarchy"
-    import: "../../../Common/omarchy/themes/configuration.cue"
+    name: "shared-themes"
+    action: "set"
+    // Shared themes configuration, COPIED into this tree: activates
+    // minecraft-deepstone, installs the copied levi.menu widget and the
+    // theme hooks, and disables the stock omarchy.menu.
+    plugins: [{
+        id: "levi.menu"
+        source: {path: "../files/src/themes/levi.menu"}
+        enabled: true
+        widget: {visible: true, section: "left", index: 0}
+    }, {id: "omarchy.menu", enabled: false}]
+    theme: {name: "minecraft-deepstone", active: true}
+    hooks: [
+        {event: "theme-set", name: "50-omasettings-render", source: "../files/src/themes/hooks/50-omasettings-render"},
+        {event: "theme-set", name: "90-minecraft-integration", source: "../files/src/themes/hooks/90-minecraft-integration"},
+        {event: "post-boot", name: "90-minecraft-integration", source: "../files/src/themes/hooks/90-minecraft-integration"},
+    ]
 }]
