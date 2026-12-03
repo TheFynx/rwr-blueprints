@@ -92,6 +92,13 @@
 		},
 		{
 			"action": "copy",
+			"name": "ufw-work",
+			"source": "./src/.local/bin/",
+			"target": "{{ .User.home }}/.local/bin/",
+			"mode": "0755"
+		},
+		{
+			"action": "copy",
 			"names": [
 				"copy_repo_contents.fish",
 				"dclean.fish",

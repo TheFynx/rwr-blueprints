@@ -37,7 +37,7 @@ base. No forks of content that lives once already.
 | Full disk encryption at install | Installer decision, done by hand. `scripts/luks-audit.sh` re-verifies on every pass: root must sit on LUKS, or the run fails loudly |
 | Every SSH key passphrase-protected | `ssh_keys/work.cue` omits `no_passphrase` on purpose, so ssh-keygen prompts (interactive default). The entry pins `interactive: true`, so even a non-interactive run cannot mint an unencrypted key. `scripts/ssh-passphrase-guard.sh` re-checks every key in `~/.ssh` each pass |
 | Password-protected lock, 30 min or less | `configuration/omarchy.cue` sets `idle: {screensaver: 1500, lock: 1800}`. Lock-explorer replaces the stock lock service but cannot end a lock: only the PAM-backed password, fingerprint, face, or FIDO2 field does. Blanking the display after lock never loosens it |
-| ufw enabled | `scripts/ufw-hardening.sh` sets deny-in and allow-out, then runs `ufw --force enable`. It is idempotent. `services/services.cue` enables and starts the `ufw` unit |
+| ufw enabled | `scripts/ufw-hardening.sh` sets deny-in, allow-out, allow-routed and enables ufw. Idempotent. `services/services.cue` enables and starts the `ufw` unit. Docker stays reachable: ufw filters host INPUT, Docker uses its own FORWARD chains, and allow-routed keeps those flowing |
 | Work identity present for a run | `scripts/git-identity-guard.sh` requires `RWR_WORKGITNAME` and `RWR_WORKGITEMAIL`. It also validates the optional `RWR_WORKGITKEY` fingerprint shape before the files stage deploys anything |
 
 ## Deliberately NOT in this tree
@@ -149,6 +149,30 @@ gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}'
 # with signingkey set and [commit] gpgsign = true
 git -C ~/git/arch commit --dry-run -S   # verify the work identity signs
 ```
+
+## Firewall: the posture and the `ufw-work` helper
+
+Default posture (set by the rwr run, not by hand): deny inbound, allow
+outbound, allow routed. Nothing on this machine accepts unsolicited
+traffic, and video calls (Zoom, Meet, Teams, huddles) work because they dial
+out — no port allowances needed. Docker works because allow-routed covers
+its FORWARD chain; containers are not reachable inbound unless you publish
+ports.
+
+When you need to open something temporarily, use `ufw-work` (installed to
+`~/.local/bin/`):
+
+```bash
+ufw-work status            # what is open right now
+ufw-work allow 8080/tcp    # open a port
+ufw-work deny 8080/tcp     # close it again
+ufw-work reset             # drop every custom rule, back to the baseline
+```
+
+Rule of thumb: the baseline exists so nothing listens by default. Opening
+one port is fine; close it when done, or run `ufw-work reset` when in doubt.
+Publishing a docker port to the LAN (`-p 8080:8080`) bypasses the baseline
+entirely; that is a Docker feature, not a firewall hole you asked rwr for.
 
 ## Post-onboarding (by hand, NOT in rwr)
 
