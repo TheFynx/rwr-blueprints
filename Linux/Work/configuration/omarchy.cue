@@ -90,14 +90,14 @@ configurations: [{
     // theme hooks, and disables the stock omarchy.menu.
     plugins: [{
         id: "levi.menu"
-        source: {path: "../files/src/themes/levi.menu"}
+        source: {path: "../files/src/theme-src/levi.menu"}
         enabled: true
         widget: {visible: true, section: "left", index: 0}
     }, {id: "omarchy.menu", enabled: false}]
     theme: {name: "minecraft-deepstone", active: true}
     hooks: [
-        {event: "theme-set", name: "50-omasettings-render", source: "../files/src/themes/hooks/50-omasettings-render"},
-        {event: "theme-set", name: "90-minecraft-integration", source: "../files/src/themes/hooks/90-minecraft-integration"},
-        {event: "post-boot", name: "90-minecraft-integration", source: "../files/src/themes/hooks/90-minecraft-integration"},
+        {event: "theme-set", name: "50-omasettings-render", source: "../files/src/theme-src/hooks/50-omasettings-render"},
+        {event: "theme-set", name: "90-minecraft-integration", source: "../files/src/theme-src/hooks/90-minecraft-integration"},
+        {event: "post-boot", name: "90-minecraft-integration", source: "../files/src/theme-src/hooks/90-minecraft-integration"},
     ]
 }]

@@ -111,18 +111,18 @@
 		{
 			"action": "copy",
 			"name": "ghostty",
-			"source": "./src/app-src/.config/ghostty",
-			"target": "{{ .User.home }}/.config/ghostty"
+			"source": "./src/app-src/.config/",
+			"target": "{{ .User.home }}/.config/"
 		},
 		{
 			"action": "copy",
 			"name": "alacritty",
-			"source": "./src/app-src/.config/alacritty",
-			"target": "{{ .User.home }}/.config/alacritty"
+			"source": "./src/app-src/.config/",
+			"target": "{{ .User.home }}/.config/"
 		},
 		{
 			"action": "copy",
-			"name": "omarchy-desktop",
+			"name": ".config",
 			"source": "./src/omarchy-src/",
 			"target": "{{ .User.home }}/"
 		}
