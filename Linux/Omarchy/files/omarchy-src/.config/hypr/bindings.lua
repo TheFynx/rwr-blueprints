@@ -41,9 +41,9 @@ o.bind("CTRL + ALT + RIGHT", "Next workspace", shell_quote(workspace_cycle) .. "
 o.bind("CTRL + ALT + UP", "Exposé", hl.dsp.event("expose.window-overview:toggle"))
 o.bind("CTRL + ALT + DOWN", "Workspace switcher", "omarchy-shell shell toggle io.github.woogy7.workspaces")
 
--- Move the active window to the adjacent workspace and follow it.
-o.bind("CTRL + SHIFT + ALT + LEFT", "Move window to previous workspace", hl.dsp.window.move({ workspace = "-1", follow = true }))
-o.bind("CTRL + SHIFT + ALT + RIGHT", "Move window to next workspace", hl.dsp.window.move({ workspace = "+1", follow = true }))
+-- Move the active window to the adjacent workspace (within this monitor's block) and follow it.
+o.bind("CTRL + SHIFT + ALT + LEFT", "Move window to previous workspace", shell_quote(workspace_cycle) .. " move-previous")
+o.bind("CTRL + SHIFT + ALT + RIGHT", "Move window to next workspace", shell_quote(workspace_cycle) .. " move-next")
 
 -- Replace grouped-window focus with directional tile swaps.
 hl.unbind("SUPER + CTRL + LEFT")
@@ -73,3 +73,10 @@ o.bind("SUPER + CTRL + KP_1", "Tile window bottom left (numpad 1)", function() p
 o.bind("SUPER + CTRL + KP_End", "Tile window bottom left (numpad 1)", function() place_corner("l", "d") end)
 o.bind("SUPER + CTRL + KP_3", "Tile window bottom right (numpad 3)", function() place_corner("r", "d") end)
 o.bind("SUPER + CTRL + KP_Next", "Tile window bottom right (numpad 3)", function() place_corner("r", "d") end)
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end

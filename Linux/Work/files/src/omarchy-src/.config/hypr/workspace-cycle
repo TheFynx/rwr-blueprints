@@ -1,31 +1,48 @@
 #!/usr/bin/env bash
-# Read Workspace Switcher's own limit so the keybinding and overlay cannot drift.
+# Cycle workspaces within the current monitor's block of 10 (Omarchy gives each
+# physical monitor its own block), wrapping within the configured number of
+# workspaces from the Workspace Switcher plugin settings.
+# Usage: workspace-cycle next|previous|move-next|move-previous
+# move-* relocates the active window instead of switching focus.
 set -euo pipefail
 
 case ${1:-} in
-  next|previous) direction=$1 ;;
+  next|previous) mode=focus; direction=$1 ;;
+  move-next|move-previous) mode=move; direction=${1#move-} ;;
   *) exit 2 ;;
 esac
 
 current=$(hyprctl activeworkspace -j | jq -er '.id | select(type == "number" and . == floor)')
 config="$HOME/.config/omarchy/shell.json"
-limit=10
+limit=5
 if [[ -f $config ]]; then
   limit=$(jq -er '
     [.plugins[]?, .bar.layout.left[]?, .bar.layout.center[]?, .bar.layout.right[]?]
     | map(select(.id == "io.github.woogy7.workspaces"))
-    | (first.maxWorkspaces // 10)
-    | select(type == "number" and . == floor and . >= 1 and . <= 2147483647)
-  ' "$config")
+    | (first.maxWorkspaces // 5)
+    | select(type == "number" and . == floor and . >= 1)
+  ' "$config" || echo 5)
+  (( limit > 10 )) && limit=10
 fi
 
-case $direction in
-  next)
-    if (( current < 1 || current >= limit )); then target=1; else target=$((current + 1)); fi
-    ;;
-  previous)
-    if (( current <= 1 || current > limit )); then target=$limit; else target=$((current - 1)); fi
-    ;;
-esac
+block=$(( (current - 1) / 10 ))
+base=$(( block * 10 ))
+slot=$(( (current - 1) % 10 + 1 ))
 
-hyprctl dispatch "hl.dsp.focus({ workspace = \"$target\" })"
+if (( slot > limit )); then
+  # Current workspace is outside the configured range; re-enter at the edge.
+  if [[ $direction == next ]]; then slot=1; else slot=$limit; fi
+else
+  if [[ $direction == next ]]; then
+    slot=$(( slot % limit + 1 ))
+  else
+    slot=$(( (slot - 2 + limit) % limit + 1 ))
+  fi
+fi
+
+target=$(( base + slot ))
+if [[ $mode == move ]]; then
+  hyprctl dispatch "hl.dsp.window.move({ workspace = \"$target\", follow = true })"
+else
+  hyprctl dispatch "hl.dsp.focus({ workspace = \"$target\" })"
+fi
