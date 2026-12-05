@@ -97,6 +97,14 @@
 				"brother-mfc-l3780cdw"
 			],
 			"package_manager": "pacman"
+		},
+		{
+			"action": "install",
+			"profiles": ["workspace"],
+			"names": [
+				"cifs-utils"
+			],
+			"package_manager": "pacman"
 		}
 	]
 }

@@ -101,10 +101,21 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
 | `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |
 | `printer`    | CUPS queues for the office Brother MFC-L3780CDW            |
+| `workspace`  | Unraid workspace over Tailscale: `cifs-utils`, SMB automount at `/mnt/dropbox`, `~/workspace` link |
 `data-drives` hardcodes this machine's drive UUIDs. Never enable it on a
 different machine. It mounts the three data disks and symlinks
 `Documents Downloads Pictures Videos adhoc backgrounds git` from
 `/drives/home/levi/` into `$HOME`.
+
+`workspace` mounts the Unraid share over SMB through Tailscale at
+`/mnt/dropbox` with a systemd automount, then links `~/workspace` to its
+`workspace` folder. The mount uses the server's Tailscale address, so the same
+path is direct at home and tunnelled away; Tailscale must be running. It
+installs `cifs-utils` and leaves `$HOME` alone apart from the one symlink.
+Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment; neither is stored in
+this repo. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and
+`workspace`. The share is SMB Public, hence `guest`; a secured share takes
+`credentials=/etc/samba/credentials` in place of `guest`.
 
 `printer` points CUPS at the office Brother MFC-L3780CDW. It installs the
 vendor driver (`brother-mfc-l3780cdw`) plus `cups-filters`/`cups-browsed`,
