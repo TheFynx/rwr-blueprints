@@ -19,6 +19,15 @@ if test -d $HOME/.cargo/bin
     fish_add_path --global $HOME/.cargo/bin
 end
 
+# Machine-local extras: secrets and one-off exports that must not live in the
+# provisioned dotfiles. Not managed anywhere; create by hand, keep chmod 600.
+# Fish syntax, e.g. `set -gx SOME_TOKEN ...`. Read before the interactive
+# block so scripts and `fish -c` see the same environment. The bash
+# counterpart is ~/.extra; fish cannot parse bash syntax, so fish gets its own.
+if test -f $HOME/.config/fish/extra.fish
+    source $HOME/.config/fish/extra.fish
+end
+
 if status is-interactive
 
     # ---- environment ----
