@@ -96,7 +96,7 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `desktop`    | workstation packages (graphics base, desktop apps)         |
 | `radeon`     | AMD GPU stack: vulkan-radeon, radeontop, amdgpu_top        |
 | `nvidia`     | NVIDIA GPU stack: nvidia-dkms, nvidia-utils                |
-| `ai`         | local AI tools: brew ollama + gemini-cli, ollama service and the qwen3.8:27b-mlx pull (macOS), ollama-rocm (Arch) |
+| `ai`         | local AI tools: brew ollama + gemini-cli, ollama service and the qwen3.8:27b-mlx pull (macOS), ollama-rocm (Arch), plus Crush's client config (`Common/crush/crushrc`: home AI server over Tailscale MagicDNS + Ollama Cloud via `$OLLAMA_API_KEY`) and the `crush-bin` AUR package |
 | `data-drives`| /drives/{home,games,storage} fstab mounts + home symlinks  |
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
 | `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |

@@ -103,6 +103,16 @@
 			],
 			"source": "../../../Common/fish/functions/",
 			"target": "{{ .User.home }}/.config/fish/functions/"
+		},
+		{
+			// Crush providers (local AI over Tailscale MagicDNS, plus Ollama
+			// Cloud via $OLLAMA_API_KEY). Opt-in like the rest of the local AI
+			// stack: rwr all --profile ai
+			"action": "copy",
+			"name": "crushrc",
+			"source": "../../../Common/crush/",
+			"target": "{{ .User.home }}/.config/crush/",
+			"profiles": ["ai"]
 		}
 	]
 }

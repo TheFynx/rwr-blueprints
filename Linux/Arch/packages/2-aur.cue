@@ -27,6 +27,7 @@
 				"needrestart",
 				"claude-code",
 				"opencode",
+				"crush-bin",
 				"shelly-bin",
 				"appimagelauncher-beta-bin"
 			],

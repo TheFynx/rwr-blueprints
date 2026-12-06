@@ -1,0 +1,12 @@
+# Crush providers: the home AI server (over Tailscale MagicDNS) and Ollama Cloud.
+# Deployed by rwr from Common/crush/crushrc - edit there, not here.
+#
+# OLLAMA_API_KEY comes from the environment (e.g. ~/.config/fish/extra.fish).
+# It is never stored in this file or in this repo. Without it the Ollama Cloud
+# provider is registered but unauthenticated; the local provider still works.
+provider add local --type completions --base-url "http://ai-server.tail9cef1.ts.net:8090/v1" --name "AI server"
+model add local/inkling-iq3s --name "Inkling Uncensored IQ3_S" --context-window 98304
+model add local/qwen4-unc-iq3s --name "Qwen4 Uncensored IQ3_S" --context-window 65536
+model add local/flint-mix18g --name "Flint 1.1 Abliterated" --context-window 131072
+
+provider add ollama-cloud --type completions --base-url "https://ollama.com/v1" --api-key "$OLLAMA_API_KEY" --name "Ollama Cloud"
