@@ -1,0 +1,18 @@
+#!/bin/bash
+# Remove the better.displays script symlinks from PATH. Run this before
+# `omarchy plugin remove better.displays` if you want a clean uninstall, or
+# after removing the plugin to drop any dangling symlinks.
+
+set -uo pipefail
+
+for dir in "$HOME/.local/bin" /usr/local/bin; do
+  [[ -d $dir ]] || continue
+  # Glob so scripts added to bin/ later are removed too.
+  for target in "$dir"/omarchy-display-*; do
+    [[ -L $target ]] || continue
+    rm -f "$target"
+    echo "Removed $target"
+  done
+done
+
+echo "Done. Then run: omarchy plugin remove better.displays"

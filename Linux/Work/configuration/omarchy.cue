@@ -63,7 +63,7 @@ configurations: [{
         },
         {
             id: "better.displays"
-            source: {git: "https://github.com/nightdevil00/better.displays.git"}
+            source: {path: "../../../Common/omarchy-plugins/better.displays"}
             enabled: true
         },
         {
