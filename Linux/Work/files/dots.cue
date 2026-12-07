@@ -1,25 +1,17 @@
 // Work dotfiles: the full personal Omarchy set, COPIED into this tree.
 // Work-only deviations, in ./src/: .exports and config.fish carry no
 // DOCKER_CONTENT_TRUST (fleet inventories docker usage), the ssh config names
-// the work key, the ssh key and .ssh enrollment are not shared, and the work
-// identity files (.gitconfig-work) ride alongside. No steam/wine fish
-// functions; nvim stays stock (no lazy-lock).
+// the work key, the ssh key and .ssh enrollment are not shared, and the git
+// identity is the work identity outright (run-time variables, no personal
+// defaults). No steam/wine fish functions; nvim stays stock (no lazy-lock).
 {
 	"templates": [
+		// Work identity is the machine identity here: name/email (and the
+		// optional signing key) come from RWR_WORKGITNAME / RWR_WORKGITEMAIL /
+		// RWR_WORKGITKEY at run time; enforced by scripts/git-identity-guard.sh.
 		{
 			"action": "create",
 			"name": ".gitconfig",
-			"source": "./src/",
-			"target": "{{ .User.home }}/",
-			"variables": {
-				"gitEmail": "levi@fynx.me",
-				"gitName": "Levi Smith",
-				"signingKey": "4B01A781536D3A8A05D65E63E5A290E73B0C6040"
-			}
-		},
-		{
-			"action": "copy",
-			"name": ".gitconfig-work",
 			"source": "./src/",
 			"target": "{{ .User.home }}/"
 		},

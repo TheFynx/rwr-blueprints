@@ -43,8 +43,9 @@ base. No forks of content that lives once already.
 ## Deliberately NOT in this tree
 
 - No work identity. No work name, email, GPG fingerprint, or signing key
-  in the tree anywhere. `~/.gitconfig-work` is a template filled at run
-  time, and a run without the required variables fails loudly.
+  in the tree anywhere. `~/.gitconfig` itself is the template filled at run
+  time, and a run without the required variables fails loudly. This machine
+  IS the work machine, so the whole git identity is the work identity.
 - Nothing installs or configures Fleet, 1Password, or Bitwarden. Those are
   post-onboarding steps, done by hand (see below).
 - Gaming: steam, protontricks, protonup-qt, gameconqueror, pince, and the
@@ -71,25 +72,22 @@ base. No forks of content that lives once already.
 
 ## Work git identity: run-time variables
 
-Personal identity stays the default in `~/.gitconfig`. The work identity
-applies per directory through an included file:
-
-```
-~/.gitconfig          [includeIf "gitdir:~/git/arch/"] path = ~/.gitconfig-work
-~/.gitconfig-work     template: rendered from run-time RWR_* variables
-```
+`~/.gitconfig` on the work machine *is* the work identity. No per-directory
+switching, no includeIf, no separate file -- this is a work machine, so
+every commit from it is the work identity. The template is rendered from
+run-time variables:
 
 | Variable | Required | Effect |
 |---|---|---|
 | `RWR_WORKGITNAME` | yes | `[user] name` in work directories |
 | `RWR_WORKGITEMAIL` | yes | `[user] email` in work directories |
-| `RWR_WORKGITKEY` | optional | Work GPG fingerprint. When set, rwr writes `signingkey` and turns on `[commit] gpgsign`. When absent, signing stays explicitly off so work commits never try to sign with the personal key |
+| `RWR_WORKGITKEY` | optional | Work GPG fingerprint. When set, rwr writes `signingkey` and turns on `[commit] gpgsign`. When absent, signing stays explicitly off |
 
-Mechanism: any `RWR_`-prefixed env var lands in `.UserDefined` and beats the
-deliberately empty defaults in `Linux/Work/init.cue`. `git-identity-guard.sh`
-runs before the files stage. It stops the run with instructions when the
-required two are missing. Templates also render with strict missing-key
-handling as a second net. Validate passes regardless.
+Mechanism: any `RWR_`-prefixed env var lands in `.UserDefined`. The template
+references `RWR_WORKGITNAME`/`RWR_WORKGITEMAIL` directly, so a run without
+them cannot produce a half-rendered `~/.gitconfig`. `git-identity-guard.sh`
+also runs before the files stage and stops the run with instructions when the
+required two are missing. Validate passes regardless.
 
 A full run:
 
@@ -101,10 +99,8 @@ RWR_WORKGITKEY='<40-char hex fingerprint, once the work key exists>' \
 rwr all --init-file ./manifest.cue --config-name work
 ```
 
-Re-runs with the same variables regenerate `~/.gitconfig-work`. Hand edits
-between runs get overwritten. The file is machine-local state, not a repo
-artifact. If the work repo directory changes from `~/git/arch/`, edit the
-includeIf gitdir in `files/src/.gitconfig` (see README in the repo).
+Re-runs with the same variables regenerate `~/.gitconfig`. Hand edits
+between runs get overwritten. Keep nothing personal in it.
 
 ## Work GPG key (after onboarding, outside rwr)
 
@@ -145,9 +141,9 @@ Wire-up after the key exists:
 
 ```bash
 gpg --list-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}'
-# re-run rwr with RWR_WORKGITKEY=<fpr>: this regenerates ~/.gitconfig-work
+# re-run rwr with RWR_WORKGITKEY=<fpr>: this regenerates ~/.gitconfig
 # with signingkey set and [commit] gpgsign = true
-git -C ~/git/arch commit --dry-run -S   # verify the work identity signs
+git commit --dry-run -S   # verify the work identity signs
 ```
 
 ## Firewall: the posture and the `ufw-work` helper

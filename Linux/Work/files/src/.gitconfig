@@ -1,11 +1,14 @@
-# ~/.gitconfig, work machine. The PERSONAL identity below is the default; the
-# work identity applies per directory through the includeIf block at the end,
-# pointing at ~/.gitconfig-work. Edit the includeIf gitdir when the work repo
-# directory changes.
+# ~/.gitconfig on the work machine. This machine IS the work identity;
+# no per-directory switching. Values come from run-time variables, never
+# from this repo:
+#   RWR_WORKGITNAME   required
+#   RWR_WORKGITEMAIL  required
+#   RWR_WORKGITKEY    optional; when set, commit signing is on
 [user]
-	email = {{ .UserDefined.gitEmail }}
-	name = {{ .UserDefined.gitName }}
-	signingkey = {{ .UserDefined.signingKey }}
+	name = {{ .UserDefined.WORKGITNAME }}
+	email = {{ .UserDefined.WORKGITEMAIL }}
+{{ if index .UserDefined "WORKGITKEY" }}	signingkey = {{ index .UserDefined "WORKGITKEY" }}
+{{ end }}
 [core]
 	editor = nvim
 	autocrlf = input
@@ -17,7 +20,7 @@
 [credential]
 	helper = cache
 [commit]
-	gpgsign = true
+	gpgsign = {{ if index .UserDefined "WORKGITKEY" }}true{{ else }}false{{ end }}
 [merge]
 	conflictstyle = diff3
 [diff]
@@ -44,7 +47,3 @@
 	sort = taggerdate
 [pull]
 	ff = only
-# Work identity, per directory. Repos under this path sign and commit as the
-# work identity (see .gitconfig-work; signing resumes with the work key).
-[includeIf "gitdir:{{ .User.home }}/git/arch/"]
-	path = {{ .User.home }}/.gitconfig-work
