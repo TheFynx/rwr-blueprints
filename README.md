@@ -182,7 +182,7 @@ The overlay has no profile gate: selecting Omarchy already chooses it, so
 [Common/omarchy/themes](Common/omarchy/themes/README.md) owns all desktop themes
 and their shared integration for both Omarchy and Animation. Midgar Mako
 retains its complete theme and 14 Real-ESRGAN-upscaled wallpapers. Minecraft
-adds Deepstone (the default), Nether, and End. Those three add four shared
+adds Deepstone, Nether, and End. Those three add four shared
 4K wallpapers, GTK/Qt palettes, pixel icons, and an inventory lock design,
 plus a menu logo and centered Creeper branding. The Minecraft wallpapers,
 font and hooks are stored once instead of repeated per build or palette.
@@ -190,7 +190,7 @@ Midgar includes no screensaver. Every apply runs `retire-midgar-screensaver.sh`,
 which removes a leftover launcher, a `levi.idle` clone, a branding hook, or
 a theme copy, and otherwise changes nothing.
 
-The shared appearance configuration activates Minecraft Deepstone. The
+The shared appearance configuration activates Midgar Mako. The
 desktop selects Brave, Ghostty, and VS Code as default browser, terminal,
 and editor. It installs and configures Exposé, Workspace Switcher, and Lock
 Screen Explorer while retaining Omarchy's stock workspace and idle plugins.

@@ -9,7 +9,7 @@ configurations: [{
   enabled: true
   widget: {visible: true, section: "left", index: 0}
  }, {id: "omarchy.menu", enabled: false}]
- theme: {name: "minecraft-deepstone", active: true}
+ theme: {name: "midgar-mako", active: true}
  hooks: [
   {event: "theme-set", name: "50-omasettings-render", source: "src/hooks/50-omasettings-render"},
   {event: "theme-set", name: "90-minecraft-integration", source: "src/hooks/90-minecraft-integration"},
