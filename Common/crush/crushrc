@@ -4,9 +4,17 @@
 # OLLAMA_API_KEY comes from the environment (e.g. ~/.config/fish/extra.fish).
 # It is never stored in this file or in this repo. Without it the Ollama Cloud
 # provider is registered but unauthenticated; the local provider still works.
+#
+# The local server runs one model per GPU (6900 XT, 7900 XT). The -7900xt
+# entries below are not live on the server yet; they land when the 7900 XT
+# build and tests are done.
 provider add local --type completions --base-url "http://ai-server.tail9cef1.ts.net:8090/v1" --name "AI server"
-model add local/inkling-iq3s --name "Inkling Uncensored IQ3_S" --context-window 98304
-model add local/qwen4-unc-iq3s --name "Qwen4 Uncensored IQ3_S" --context-window 65536
-model add local/flint-mix18g --name "Flint 1.1 Abliterated" --context-window 131072
+model add local/inkling-iq3s --name "Inkling Uncensored IQ3_S (6900XT)" --context-window 98304
+model add local/qwen4-unc-iq3s --name "Qwen4 Uncensored IQ3_S (6900XT)" --context-window 65536
+model add local/flint-mix18g --name "Flint 1.1 Abliterated (6900XT)" --context-window 131072
+
+model add local/inkling-iq3s-7900xt --name "Inkling Uncensored IQ3_S (7900XT)" --context-window 98304
+model add local/qwen4-unc-iq3s-7900xt --name "Qwen4 Uncensored IQ3_S (7900XT)" --context-window 65536
+model add local/flint-mix18g-7900xt --name "Flint 1.1 Abliterated (7900XT)" --context-window 131072
 
 provider add ollama-cloud --type completions --base-url "https://ollama.com/v1" --api-key "$OLLAMA_API_KEY" --name "Ollama Cloud"
