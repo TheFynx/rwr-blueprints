@@ -123,12 +123,6 @@
 		},
 		{
 			"action": "copy",
-			"name": "alacritty",
-			"source": "./src/app-src/.config/",
-			"target": "{{ .User.home }}/.config/"
-		},
-		{
-			"action": "copy",
 			"name": ".config",
 			"source": "./src/omarchy-src/",
 			"target": "{{ .User.home }}/"
