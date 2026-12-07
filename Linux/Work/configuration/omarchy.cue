@@ -61,11 +61,7 @@ configurations: [{
             source: {git: "https://github.com/twiking/omacontrol.git"}
             enabled: true
         },
-        {
-            id: "better.displays"
-            source: {path: "../../../Common/omarchy-plugins/better.displays"}
-            enabled: true
-        },
+
         {
             id: "jankeesvw.notification-center"
             source: {git: "https://github.com/jankeesvw/omarchy-notification-center.git"}
