@@ -197,6 +197,12 @@ Screen Explorer while retaining Omarchy's stock workspace and idle plugins.
 Idle uses a 300-second screensaver timer and a 360-second lock timer. No
 custom idle clone and no complete `shell.json` copy is maintained.
 
+The app dock is kept off by `Common/scripts/omarchy-dock.sh`, shared by the
+Omarchy, Animation, and Work trees. It writes `dock.visibility = "off"` into
+`shell.json` (the same direct convergence `laptop-idle.sh` uses for timers),
+seeding the installed default on a fresh machine and leaving an already-off
+dock untouched.
+
 Hyprland uses a software cursor. It puts the pointer back when the
 screensaver window closes, or when the machine resumes. Omarchy's screensaver
 hides the pointer, and suspend drops the hardware cursor.

@@ -72,6 +72,39 @@ configurations: [{
             source: {git: "https://github.com/fross100/omaplug.git"}
             enabled: true
         },
+        {
+            // Multi-monitor profiles with hotplug and lid handling. The plugin
+            // is the editor and preview guard; the manager itself is the
+            // `hyprmoncfg` package it offers to install from the panel (AUR
+            // binary or source), so that install is the one third-party binary
+            // this plugin can bring in. Reviewed 2026-12-06: the plugin makes
+            // no network calls of its own.
+            id: "crmne.hyprmoncfg"
+            source: {git: "https://github.com/crmne/omarchy-hyprmoncfg.git"}
+            enabled: true
+        },
+        {
+            // Spotify client for the shell. It is inert until first use runs
+            // its setup, which builds/pins its own librespot backend (an
+            // attested GitHub release, else a locked cargo build) and stores
+            // the Spotify refresh token in the login keyring. Reviewed
+            // 2026-12-06: it contacts Spotify hosts only. Needs a Premium
+            // account; the first click guides the rest.
+            id: "quickshell.spotify"
+            source: {git: "https://github.com/stappmus/Omarchy-Spotify.git"}
+            enabled: true
+        },
+        {
+            // Security-key setup and control center. Installing/enabling it
+            // does NOT change authentication: every PAM, LUKS, SSH, OpenPGP
+            // or keyring change is an explicit terminal action after review.
+            // Reviewed 2026-12-06: no network calls, no telemetry, PAM changes
+            // are backed up and rollbackable. New project (Nov 2026), so treat
+            // its PAM edits as security-critical.
+            id: "yubikey.setup"
+            source: {git: "https://github.com/marselnenaj/omarchy-yubikey.git"}
+            enabled: true
+        },
         {id: "omarchy.lock", enabled: false},
         // Idle durations are shell settings. Keep the stock idle service instead
         // of maintaining a user-namespaced clone for them.
