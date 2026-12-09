@@ -2,10 +2,13 @@
 // defaults tool.
 {
 	"configurations": [
+		// OpenMainWindow, not IconType: IconType is the int that picks which
+		// graph the Dock icon draws, so a bool written there is not what makes
+		// Activity Monitor open its window on launch.
 		{
 			"action": "set",
 			"domain": "com.apple.ActivityMonitor",
-			"key": "IconType",
+			"key": "OpenMainWindow",
 			"kind": "bool",
 			"name": "Show the main window when launching Activity Monitor",
 			"tool": "macos_defaults",
@@ -153,7 +156,7 @@
 			"kind": "float",
 			"name": "Remove the auto-hiding Dock delay",
 			"tool": "macos_defaults",
-			"value": 0.5
+			"value": 0
 		},
 		{
 			"action": "set",
@@ -227,9 +230,9 @@
 			"domain": "com.apple.dock",
 			"key": "no-bouncing",
 			"kind": "bool",
-			"name": "Allow Dock icons to bounce for attention",
+			"name": "Stop Dock icons bouncing for attention",
 			"tool": "macos_defaults",
-			"value": false
+			"value": true
 		},
 		// Desktop stays empty: no widgets, no icons, and no click-to-reveal. These
 		// live in com.apple.WindowManager and need a WindowManager restart, which
@@ -298,7 +301,9 @@
 			"value": 3.0
 		},
 		// Screenshots land in Documents rather than piling up on a Desktop that is
-		// hidden anyway.
+		// hidden anyway. `defaults` stores the string verbatim and screencapture
+		// does not expand it, so "~/Documents/" lands as a literal directory named
+		// "~" - the home path has to be rendered in.
 		{
 			"action": "set",
 			"domain": "com.apple.screencapture",
@@ -306,7 +311,7 @@
 			"kind": "string",
 			"name": "Save screenshots to ~/Documents",
 			"tool": "macos_defaults",
-			"value": "~/Documents/"
+			"value": "{{ .User.home }}/Documents/"
 		},
 		{
 			"action": "set",
@@ -587,21 +592,22 @@
 			"tool": "macos_defaults",
 			"value": false
 		},
+		// Tap to click is Clicking, not the corner-click key: 1 enables it.
 		{
 			"action": "set",
 			"domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
-			"key": "TrackpadCornerSecondaryClick",
+			"key": "Clicking",
 			"kind": "int",
 			"name": "Enable tap to click for trackpad",
 			"tool": "macos_defaults",
-			"value": 2
+			"value": 1
 		},
 		{
 			"action": "set",
 			"domain": "NSGlobalDomain",
 			"key": "com.apple.trackpad.trackpadCornerClickBehavior",
 			"kind": "int",
-			"name": "Enable tap to click for trackpad (global)",
+			"name": "Enable corner right-click for the trackpad (global)",
 			"tool": "macos_defaults",
 			"value": 1
 		},

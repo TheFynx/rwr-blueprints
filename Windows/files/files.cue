@@ -1,10 +1,14 @@
 {
 	"directories": [
+		// Alacritty on Windows only looks for %APPDATA%\alacritty\alacritty.toml
+		// (there is no ~/.config lookup on this platform), while .User.home is
+		// the profile directory (C:\Users\<name>). So the payload goes to
+		// AppData\Roaming and lands in exactly the directory Alacritty reads.
 		{
 			"action": "copy",
-			"name": ".config",
+			"name": "alacritty",
 			"source": "./src/",
-			"target": "{{ .User.home }}/"
+			"target": "{{ .User.home }}/AppData/Roaming/"
 		},
 		{
 			"action": "copy",
@@ -14,6 +18,8 @@
 		}
 	],
 	"files": [
+		// Static dotfiles: no template variables in any of them, so a plain copy
+		// is right. Anything with template variables belongs in dots.cue instead.
 		{
 			"action": "copy",
 			"names": [
@@ -24,13 +30,6 @@
 			],
 			"source": "./src/dotFiles/",
 			"target": "{{ .User.home }}/"
-		},
-		{
-			"action": "copy",
-			"elevated": true,
-			"name": "Alacritty.svg",
-			"source": "./src/desktop/",
-			"target": "/usr/share/pixmaps/"
 		}
 	]
 }

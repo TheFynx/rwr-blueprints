@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # rwr-blueprints setup helper: ask which machine this run is for, collect that
-# shape's variables with defaults, then hand over to rwr's manifest picker.
+# shape's variables with defaults, then run that tree by name.
 #
 #   ./setup.sh        (from a checkout)
-#   bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/main/setup.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/master/setup.sh)
 #
 # Never provisions root's home. Installs rwr when missing. Never captures
 # secrets: ssh-keygen and pinentry prompt for passphrases during the run.
@@ -81,9 +81,21 @@ echo "What is this run for?"
 answer "  [w] work · [o] omarchy (personal) · [a] animation · [h] general arch — choice [w] " "w"
 shape="$ANSWER"
 
-# Every tree's users blueprint can read this; the work tree also falls back to
-# the invoking account, so a default is safe everywhere.
-var_or_ask RWR_USERNAME "username for this run (RWR_USERNAME, Enter for levi) " "levi"
+# The answer picks the tree: the manifest names are work, omarchy, animation
+# and arch. An unrecognized answer leaves the name empty, and rwr falls back
+# to its own configuration picker.
+case "$shape" in
+    w|W|work|Work) config_name="work" ;;
+    o|O|omarchy|Omarchy) config_name="omarchy" ;;
+    a|A|animation|Animation) config_name="animation" ;;
+    h|H|arch|Arch) config_name="arch" ;;
+    *) config_name="" ;;
+esac
+
+# Exported for every tree. RWR_USERNAME overrides the account the users
+# blueprints would otherwise shape, so the answer should be this machine's own
+# login name - hence $USER as the default, not a name from the repository.
+var_or_ask RWR_USERNAME "username for this run (RWR_USERNAME, Enter for $USER) " "$USER"
 
 case "$shape" in
     w|W)
@@ -139,14 +151,21 @@ echo "  GPG passphrase:     prompted by pinentry, held by the agent"
 echo
 
 run_args=(all --init-file "$REPO_DIR/manifest.cue")
+if [ -n "$config_name" ]; then
+    run_args+=(--config-name "$config_name")
+fi
 if [ "${PROFILES:-}" != "" ]; then
     run_args+=(--profile "$PROFILES")
 fi
 
 if [ "${SETUP_DRY:-0}" = 1 ]; then
-    echo "(SETUP_DRY=1) would exec: rwr ${run_args[*]} — manifest picker selects the tree"
+    echo "(SETUP_DRY=1) would exec: rwr ${run_args[*]}"
     exit 0
 fi
 
-echo "Handing over to rwr - pick the tree at the screen:"
+if [ -n "$config_name" ]; then
+    echo "Handing over to rwr for the $config_name tree:"
+else
+    echo "Handing over to rwr - pick the tree at the screen:"
+fi
 exec rwr "${run_args[@]}"

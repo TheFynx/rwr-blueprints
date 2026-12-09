@@ -14,11 +14,16 @@
 		"includes": ["../../Common/credentials/gpg.cue"],
 		"order": ["ssh_keys", "packages", "scripts", "users", "files", "services", "git", "configuration"]
 	},
-	// The account the users blueprints shape, defaulting to levi.
-	// Override per machine with RWR_USERNAME=bob (env beats this default).
-	"variables": {
-		"userDefined": {
-			"USERNAME": "levi"
+	// The package files here carry yay targets (the shared Arch AUR bases), so
+	// the helper has to be declared: this tree has no package file of its own
+	// that could add it.
+	"packageManagers": [
+		{
+			"action": "install",
+			"name": "yay"
 		}
-	}
+	]
+	// No variables block: the account shaped is the invoking user, and
+	// RWR_USERNAME overrides it. A "userDefined" default declared here would
+	// never bind, because rwr lower-cases init-file variable keys.
 }

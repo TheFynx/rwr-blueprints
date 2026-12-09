@@ -1,6 +1,14 @@
 # Delayed credential setup
 
-Requires the RWR credentials processor feature. Each Linux tree excludes managed vault access during `rwr run all` by default.
+Requires the RWR credentials processor feature.
+
+Five trees import `gpg.cue` from this directory and set
+`except: ["credentials"]` in their init files: Arch, Omarchy, Animation, Debian
+and Ubuntu. Their ordinary `rwr run all` therefore leaves managed vault access
+out.
+
+The other five declare no credentials at all. PopOS, OpenMandriva and Work never
+reference the file, and macOS and Windows carry no credentials wiring.
 
 - Restore/configure the signing identity: `rwr run credentials --profile bitwarden`
 - Provider installation/login only: `rwr run credentials --profile bitwarden-setup`

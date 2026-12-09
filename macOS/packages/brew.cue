@@ -20,7 +20,6 @@
 		{
 			"action": "install",
 			"names": [
-				"utm"
 				"rename",
 				"rsync",
 				"shfmt",
@@ -209,7 +208,7 @@
 				"zoom",
 				"vlc",
 				"gimp",
-				"font-fira-code-nerd-font"
+				"utm"
 			],
 			"package_manager": "brew"
 		}

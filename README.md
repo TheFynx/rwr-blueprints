@@ -12,7 +12,7 @@ rwr-blueprints/
 ├── manifest.cue           # one configuration per distro/OS, matched on detection
 ├── Common/                # shared everywhere: dotfiles, fish, ssh, git, users,
 │   │                      # per-family package bases (packages/arch, packages/debian),
-│   │                      # shared files (files/dot-config, dot-local) + scripts
+│   │                      # shared app configs (files/src/.config) + scripts
 │   └── omarchy/themes/    # shared desktop themes, wallpapers, fonts and hooks
 ├── Linux/
 │   ├── Arch/              # general Arch family (PrismLinux Desktop matches here)
@@ -37,19 +37,19 @@ tree's `files/src/` and are not blueprints.
 # On any machine: point rwr at the repo, the manifest picks the tree.
 rwr all --init-file https://github.com/TheFynx/rwr-blueprints
 
-# Check a tree without applying:
-rwr validate --blueprints Arch
+# Check a tree without applying (path first, then the flag):
+rwr validate Linux/Arch --blueprints
 ```
 
-Fresh machine, one command: rwr's installer installs the binary over the
-manifest's configuration picker, then hands over to
-`rwr all --init-file ...` as the invoking user. Add `--config-name work` to
-skip the picker. Or use this repo's `setup.sh`. It installs rwr if missing,
-asks which machine the run is for, and collects that run's variables up
-front. The work git identity defaults and optional GPG key generation ride
-along. It then opens the same picker:
-identity defaults, optional GPG key generation) and then opens the same
-picker:
+Fresh machine, one command. rwr's installer installs the binary and opens the
+manifest's configuration picker, then hands over to `rwr all --init-file ...`
+as the invoking user. Add `--config-name work` to skip the picker. Or use this
+repo's `setup.sh`. It installs rwr when missing and asks which machine the run
+is for: work, omarchy, animation, or general Arch. It then collects that run's
+variables. It always asks for the account the run shapes. A work run also asks
+for the git identity and offers to generate a signing key. A personal run asks
+for its profiles. Finally it runs the tree you chose with the matching
+`--config-name`, so no picker opens.
 
 ```bash
 ./setup.sh
@@ -58,19 +58,43 @@ picker:
 
 ### Username
 
-The account the users blueprints shape defaults to `levi`, declared as
-`variables.userDefined.USERNAME` in every tree's init file. On a machine with
-a different username, run as that user and override the default:
+The account shaped is the one running rwr, and `RWR_USERNAME` overrides it.
+`setup.sh` re-execs as the sudo-invoking user and exports `RWR_USERNAME`. Its
+prompt defaults to `$USER`, so accepting the default targets the account that
+is running it.
+
+No tree declares a username default. rwr reads init files through viper, which
+lowercases every key. A `variables.userDefined.USERNAME` entry therefore
+arrived as `username` and never bound an uppercase reference. A bare
+`{{ .UserDefined.USERNAME }}` then aborted the whole users stage with `map has
+no entry for key "USERNAME"`. The users blueprints render this instead:
+
+```text
+{{ if index .UserDefined `USERNAME` }}{{ index .UserDefined `USERNAME` }}{{ else }}{{ .User.username }}{{ end }}
+```
+
+`index` returns the zero value for a missing key instead of aborting the
+stage. The fallback is the invoking account, and an exported `RWR_USERNAME`
+still wins:
 
 ```bash
 RWR_USERNAME=bob rwr all --init-file <repo>
 ```
 
-The environment variable lands in `{{ .UserDefined.USERNAME }}` and beats the
-init-file default. Templates referencing `{{ .User.home }}`, `{{ .User.username }}`
+Windows declares no user variables. rwr has no users processor there, and the
+bootstrap creates its directories as the invoking account.
+
+Templates referencing `{{ .User.home }}`, `{{ .User.username }}`
 (owner/group in the bootstraps) already follow the invoking user. Machine-specific
 extras (Cosmic wallpaper paths, PopOS gsettings entries) still carry literal
 `/home/levi/` paths and are not overridden.
+
+### Templates
+
+rwr templates the raw file text before CUE parses it, so two rules follow. A
+template action must not contain a `\"` escape: backquote the key inside the
+action, as the users blueprints do. And comments in a blueprint are templated
+too, so a comment must not contain template syntax in braces.
 
 ### Profiles (Arch workstation)
 
@@ -96,7 +120,7 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `desktop`    | workstation packages (graphics base, desktop apps)         |
 | `radeon`     | AMD GPU stack: vulkan-radeon, radeontop, amdgpu_top        |
 | `nvidia`     | NVIDIA GPU stack: nvidia-dkms, nvidia-utils                |
-| `ai`         | local AI tools: brew ollama + gemini-cli, ollama service and the qwen3.8:27b-mlx pull (macOS), ollama-rocm (Arch), plus Crush's client config (`Common/crush/crushrc`: home AI server over Tailscale MagicDNS + Ollama Cloud via `$OLLAMA_API_KEY`) and the `crush-bin` AUR package |
+| `ai`         | local AI tools. Brew ollama and gemini-cli on macOS, with the ollama service and the qwen3.8:27b-mlx pull. ollama-rocm on Arch. Crush's client config in `Common/crush/crushrc`: the home AI server over Tailscale MagicDNS, and Ollama Cloud via `$OLLAMA_API_KEY`. The `crush-bin` AUR package |
 | `data-drives`| /drives/{home,games,storage} fstab mounts + home symlinks  |
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
 | `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |
@@ -110,12 +134,17 @@ different machine. It mounts the three data disks and symlinks
 `workspace` mounts the Unraid share over SMB through Tailscale at
 `/mnt/dropbox` with a systemd automount, then links `~/workspace` to its
 `workspace` folder. The mount uses the server's Tailscale address, so the same
-path is direct at home and tunnelled away; Tailscale must be running. It
+path is direct at home and tunnelled away. Tailscale must be running. It
 installs `cifs-utils` and leaves `$HOME` alone apart from the one symlink.
-Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment; neither is stored in
+Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment. Neither is stored in
 this repo. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and
-`workspace`. The share is SMB Public, hence `guest`; a secured share takes
+`workspace`. The share is SMB Public, hence `guest`. A secured share takes
 `credentials=/etc/samba/credentials` in place of `guest`.
+
+`Linux/Arch`, `Linux/Omarchy` and `Linux/Work` all import the shared workspace
+scripts, and Arch and Work also gate `cifs-utils` on the profile. The office
+laptop therefore names `workspace` exactly as the desktop does. Work's other
+profile is `ai`, which gates `ollama-cuda` and `llama.cpp-cuda-git`.
 
 `printer` points CUPS at the office Brother MFC-L3780CDW. It installs the
 vendor driver (`brother-mfc-l3780cdw`) plus `cups-filters`/`cups-browsed`,
@@ -180,7 +209,7 @@ The overlay has no profile gate: selecting Omarchy already chooses it, so
 | `Super+Ctrl+numpad 7/9/1/3` | Tile window in a corner, either Num Lock state |
 
 [Common/omarchy/themes](Common/omarchy/themes/README.md) owns all desktop themes
-and their shared integration for both Omarchy and Animation. Midgar Mako
+and their shared integration for Omarchy, Animation, and Work. Midgar Mako
 retains its complete theme and 14 Real-ESRGAN-upscaled wallpapers. Minecraft
 adds Deepstone, Nether, and End. Those three add four shared
 4K wallpapers, GTK/Qt palettes, pixel icons, and an inventory lock design,
@@ -194,12 +223,14 @@ The shared appearance configuration activates Midgar Mako. The
 desktop selects Brave, Ghostty, and VS Code as default browser, terminal,
 and editor. It installs and configures Exposé, Workspace Switcher, and Lock
 Screen Explorer while retaining Omarchy's stock workspace and idle plugins.
-Idle uses a 300-second screensaver timer and a 360-second lock timer. No
-custom idle clone and no complete `shell.json` copy is maintained.
+Idle uses a 600-second screensaver timer and a 900-second lock timer, with a
+60-second blank. No custom idle clone and no complete `shell.json` copy is
+maintained.
 
 The app dock is kept off by `Common/scripts/omarchy-dock.sh`, shared by the
 Omarchy, Animation, and Work trees. It writes `dock.visibility = "off"` into
-`shell.json` (the same direct convergence `laptop-idle.sh` uses for timers),
+`shell.json`, which is the same direct convergence `laptop-idle.sh` uses for
+timers.
 seeding the installed default on a fresh machine and leaving an already-off
 dock untouched.
 
@@ -207,10 +238,12 @@ Hyprland uses a software cursor. It puts the pointer back when the
 screensaver window closes, or when the machine resumes. Omarchy's screensaver
 hides the pointer, and suspend drops the hardware cursor.
 
-The `ssh_keys` processor runs first on every provisioning pass, creates
-`~/.ssh/git` if missing, and uploads its public key through RWR's GitHub
-authentication prompt. An existing private key is reused. An old bootstrap
-marker cannot skip GitHub enrollment.
+The `ssh_keys` processor runs first on every pass that has an `ssh_keys`
+blueprint: Omarchy, Animation and Work. It creates `~/.ssh/git` if missing and
+uploads its public key through RWR's GitHub authentication prompt. An existing
+private key is reused. An old bootstrap marker cannot skip GitHub enrollment.
+The other trees declare no `ssh_keys` module, so their keys come from the
+bootstrap stage. `macOS/init.cue` says so in a comment.
 No SSH key or secret is stored in this repository.
 
 Notes learned on real hardware/VM:
@@ -237,14 +270,15 @@ rwr run all --init-file ./manifest.cue --config-name animation
 
 Read [its setup guide](Linux/Animation/README.md) first for the NVIDIA/kernel
 assumptions, Unreal repository access, and the manual Resolve/bibisco how-to.
-It appears as `animation` in the manifest picker alongside `omarchy`.
-Headless runs keep `omarchy` as the default unless `--config-name animation` is supplied.
+It appears as `animation` in the manifest picker alongside `omarchy` and
+`work`. All three carry the `omarchy` distro match. `omarchy` stays the default
+for headless runs unless `--config-name animation` (or `work`) is supplied.
 
 ### nvim / AstroNvim
 
-AstroNvim is pinned, not rolling: `Arch/scripts/nvim.sh` checks
+AstroNvim is pinned, not rolling: `Common/scripts/nvim.sh` checks
 `~/.config/nvim` out at a fixed template commit, and
-`Arch/files/src/.config/nvim/lazy-lock.json` pins every plugin. To update:
+`Common/files/src/.config/nvim/lazy-lock.json` pins every plugin. To update:
 bump `PINNED` in `nvim.sh`, regenerate the lock from a sandboxed
 `HOME`/`XDG_*` tree (headless `nvim +Lazy! sync +qa`), and commit both.
 
@@ -284,14 +318,6 @@ rotation.
 See [credential setup details](Common/credentials/README.md). Existing vault
 items are kept. Migration deletes no vault data and no imported keys.
 
-### nvim / AstroNvim
-
-AstroNvim is pinned, not rolling: `Arch/scripts/nvim.sh` checks
-`~/.config/nvim` out at a fixed template commit, and
-`Arch/files/src/.config/nvim/lazy-lock.json` pins every plugin. To update:
-bump `PINNED` in `nvim.sh`, regenerate the lock from a sandboxed
-`HOME`/`XDG_*` tree (headless `nvim +Lazy! sync +qa`), and commit both.
-
 ## Features
 
 - Dotfiles (`.bashrc`, `.gitconfig`, `.aliases`, etc.)
@@ -299,20 +325,44 @@ bump `PINNED` in `nvim.sh`, regenerate the lock from a sandboxed
 - SSH configs
 - Git configuration with GPG signing
 - Wallpaper collection
+- No dictation. `Common/scripts/no-dictation.sh` stops, masks, uninstalls and
+  deletes Voxtype on every Linux tree, and `macOS/scripts/no-dictation.cue`
+  does the same for superwhisper: quit, login item removed, cask uninstalled,
+  app data deleted. Both skip a machine that never had them.
 
 ### Personal CLI
 
 `~/git/thefynx/cli` is the independent Go project for the `fynx`
-executable. Every Linux tree installs it through
+executable. The Arch, Omarchy and Animation trees install it through
 `Common/tools/fynx.cue`. Provisioning clones a missing checkout from
-git@github.com:TheFynx/cli. The ssh_keys stage deploys `~/.ssh/git`
-before scripts run, so the SSH URL works unattended. An existing
-checkout is left untouched. Provisioning prints a notice when the
-checkout is behind `origin/master`, then `build.sh` runs. Arch builds
-get the Go toolchain from their package bases. Engine setup for
-wallpaper upscaling stays on-demand. `fynx assets setup` downloads
-pinned Real-ESRGAN binaries and needs a Vulkan loader. It is not part
-of ordinary provisioning.
+git@github.com:TheFynx/cli.
+
+`~/.ssh/git` exists before the scripts stage runs either way. A tree with an
+`ssh_keys` module deploys it there, and a tree without one declares it in the
+bootstrap stage. So the SSH URL works unattended. An existing checkout is left
+untouched. Provisioning prints a notice when the checkout is behind
+`origin/master`, then `build.sh` runs.
+
+Arch builds get the Go toolchain from their package bases. Engine setup for
+wallpaper upscaling stays on-demand. `fynx assets setup` downloads pinned
+Real-ESRGAN binaries and needs a Vulkan loader. It is not part of ordinary
+provisioning.
+
+### Red Pen
+
+`~/git/thefynx/red-pen` is the writing skill and its linter.
+`Common/tools/red-pen.cue`, imported by the same three trees, clones it over
+HTTPS and installs both halves.
+
+`SKILL.md` and `references/` are copied to `~/.claude/skills/red-pen/`, the
+personal-scope location that Claude Code, OpenCode and Crush read. The linter
+is built from the same checkout into `~/.local/bin/red-pen-lint`, so the
+binary and the skill never disagree.
+
+Neither half is fatal. Without a Go toolchain the skill still lands, and a
+failed build leaves provisioning running. `red-pen-lint file.md` checks a
+document, and `red-pen-lint --ticket story ticket.md` checks a ticket. Every
+Markdown file in this repo lints clean.
 
 The retired `~/.functions` behaviors are wired to it:
 

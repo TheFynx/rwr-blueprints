@@ -11,7 +11,8 @@
 				"vlc",
 				"coreutils",
 				"playerctl",
-				"apt-transport-https",
+				// No apt-transport-https: apt handles HTTPS itself since 1.5,
+				// so the package is vestigial on noble.
 				"build-essential",
 				"graphviz",
 				"git",
@@ -23,7 +24,9 @@
 				"rsync",
 				"psensor",
 				"gzip",
-				"p7zip",
+				// 7zip supersedes p7zip, which current releases no longer
+				// carry.
+				"7zip",
 				"shfmt",
 				"bzip2",
 				"python3-requests",

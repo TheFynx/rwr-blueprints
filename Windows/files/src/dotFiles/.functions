@@ -73,9 +73,17 @@ isup() {
   local uri=$1
 
   if curl -s --head --request GET "$uri" | grep "200 OK" >/dev/null; then
-    notify-send --urgency=critical "$uri is down"
+    verdict="$uri is up"
   else
-    notify-send --urgency=low "$uri is up"
+    verdict="$uri is down"
+  fi
+
+  # notify-send is libnotify and does not exist in Git Bash, so fall back to
+  # stderr rather than silently reporting nothing.
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send --urgency=low "$verdict"
+  else
+    printf '%s\n' "$verdict" >&2
   fi
 }
 

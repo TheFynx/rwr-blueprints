@@ -1,7 +1,16 @@
 #!/bin/bash
 # aur-sleuth from source per its upstream README. Best-effort; never aborts
 # the run. Summary at the end says what is missing (usually the local ollama
-# model; pull it later with `ollama pull llama3.1:8b`).
+# model; import it later if the audit reports an unknown model).
+#
+# The audit model is flint 1.1, chosen for speed: it runs about 30 tokens per
+# second on this GPU where the previous 8B model managed 10. The tradeoff is a
+# weaker audit, and an audit that misses something is not fatal here
+# (AUDIT_FAILURE_FATAL=false).
+#
+# The tag below has to match what `ollama list` shows on the machine. Ollama
+# normalises names, so confirm the tag there before changing this line: the
+# script rewrites an existing config to whatever this file says.
 set -u
 FAILED=0
 dest="${HOME}/git/aur-sleuth"
@@ -34,10 +43,23 @@ if [ ! -f "${HOME}/.config/aur-sleuth.conf" ]; then
 [default]
 OPENAI_API_KEY = ollama
 OPENAI_BASE_URL = http://localhost:11434/v1
-OPENAI_MODEL = llama3.1:8b
+OPENAI_MODEL = flint-1.1:40B-a2b-q4_K_M
 MAX_LLM_JOBS = 1
 AUDIT_FAILURE_FATAL = false
 EOF
+fi
+
+# An existing config keeps the machine honest after the model changed: rewrite
+# the model line and leave every other key alone. This is the one field rwr
+# owns; the README says where to edit if the backend moves.
+conf="${HOME}/.config/aur-sleuth.conf"
+if [ -f "$conf" ] && grep -q '^OPENAI_MODEL' "$conf"; then
+    if ! grep -q '^OPENAI_MODEL = flint-1.1:40B-a2b-q4_K_M$' "$conf"; then
+        step "pointing the audit at flint 1.1"
+        sed -i 's|^OPENAI_MODEL.*|OPENAI_MODEL = flint-1.1:40B-a2b-q4_K_M|' "$conf"
+    fi
+elif [ -f "$conf" ]; then
+    printf 'OPENAI_MODEL = flint-1.1:40B-a2b-q4_K_M\n' >> "$conf"
 fi
 
 if command -v yay >/dev/null 2>&1 && command -v makepkg-with-sleuthing >/dev/null 2>&1; then
@@ -48,7 +70,7 @@ if command -v yay >/dev/null 2>&1 && command -v makepkg-with-sleuthing >/dev/nul
 fi
 
 if [ "$FAILED" = "0" ]; then
-    echo "aur-sleuth OK. Audits run on 'yay -S <pkg>'; needs the local model, e.g. 'ollama pull llama3.1:8b'."
+    echo "aur-sleuth OK. Audits run on 'yay -S <pkg>' with the local flint 1.1 model."
 else
     echo "aur-sleuth: PARTIAL install (see above). The work laptop still works; AUR installs just happen without the LLM audit until finished."
 fi

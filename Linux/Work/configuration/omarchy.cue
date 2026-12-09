@@ -122,21 +122,8 @@ configurations: [{
     defaults: {browser: "brave-origin", terminal: "ghostty", editor: "code"}
 }, {
     tool: "omarchy"
-    name: "shared-themes"
-    action: "set"
-    // Shared themes configuration, COPIED into this tree: activates
-    // midgar-mako, installs the copied levi.menu widget and the
-    // theme hooks, and disables the stock omarchy.menu.
-    plugins: [{
-        id: "levi.menu"
-        source: {path: "../files/src/theme-src/levi.menu"}
-        enabled: true
-        widget: {visible: true, section: "left", index: 0}
-    }, {id: "omarchy.menu", enabled: false}]
-    theme: {name: "midgar-mako", active: true}
-    hooks: [
-        {event: "theme-set", name: "50-omasettings-render", source: "../files/src/theme-src/hooks/50-omasettings-render"},
-        {event: "theme-set", name: "90-minecraft-integration", source: "../files/src/theme-src/hooks/90-minecraft-integration"},
-        {event: "post-boot", name: "90-minecraft-integration", source: "../files/src/theme-src/hooks/90-minecraft-integration"},
-    ]
+    // Shared themes: the same declaration the Omarchy tree imports. It
+    // activates midgar-mako, installs the levi.menu widget and the theme
+    // hooks, and disables the stock omarchy.menu.
+    import: "../../../Common/omarchy/themes/configuration.cue"
 }]

@@ -17,6 +17,14 @@
 		"location": ".",
 		"order": ["ssh_keys", "packages", "scripts", "users", "files", "services", "configuration"]
 	},
+	// AUR targets below are yay packages, so the helper is declared here rather
+	// than assumed to exist on the machine.
+	"packageManagers": [
+		{
+			"action": "install",
+			"name": "yay"
+		}
+	],
 	"variables": {
 		"userDefined": {}
 	}

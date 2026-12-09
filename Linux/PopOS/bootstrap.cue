@@ -36,15 +36,16 @@
 			],
 			"package_manager": "apt"
 		},
+		// Clear the distribution's docker packages so the docker-ce install in
+		// packages/apt.cue does not collide with them. runc and containerd stay
+		// installed: docker-ce depends on them again right after this runs.
 		{
 			"action": "remove",
 			"names": [
 				"docker.io",
 				"docker-doc",
 				"docker-compose",
-				"podman-docker",
-				"runc",
-				"containerd"
+				"podman-docker"
 			],
 			"package_manager": "apt"
 		}

@@ -4,6 +4,9 @@
 //
 // Two scripts keep a ~/workspace conflict from preventing the mount step,
 // the same split data-drives and home-links use.
+//
+// `source` resolves from the importing tree's scripts/ directory: every importer
+// sits at Linux/<tree>/scripts/, so ../../../ reaches Common/scripts/.
 {
 	"scripts": [
 		{
@@ -12,7 +15,7 @@
 			"elevated": true,
 			"name": "workspace.sh",
 			"profiles": ["workspace"],
-			"source": "./"
+			"source": "../../../Common/scripts"
 		},
 		{
 			"action": "run",
@@ -20,7 +23,7 @@
 			"elevated": true,
 			"name": "workspace-links.sh",
 			"profiles": ["workspace"],
-			"source": "./"
+			"source": "../../../Common/scripts"
 		}
 	]
 }

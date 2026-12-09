@@ -1,0 +1,26 @@
+[Icon Theme]
+Name=Midgar Mako
+Inherits=Yaru-sage,Adwaita,hicolor
+Directories=scalable/places,scalable/apps,scalable/status
+
+[scalable/places]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Places
+
+[scalable/apps]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Applications
+
+[scalable/status]
+Size=64
+Type=Scalable
+MinSize=16
+MaxSize=512
+Context=Status
+

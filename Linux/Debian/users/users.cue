@@ -6,7 +6,7 @@
 		},
 		{
 			"action": "modify",
-			"name": "{{ .UserDefined.USERNAME }}",
+			"name": "{{ if index .UserDefined `USERNAME` }}{{ index .UserDefined `USERNAME` }}{{ else }}{{ .User.username }}{{ end }}",
 			"new_shell": "/usr/bin/fish"
 		}
 	]

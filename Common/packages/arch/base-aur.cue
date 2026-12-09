@@ -1,4 +1,5 @@
-// The AUR base every Arch-family machine installs.
+// The AUR base every Arch-family machine installs. ntfs-3g is not here: it
+// lives in the official repositories, so base-pacman carries it.
 {
 	"packages": [
 		{
@@ -8,12 +9,11 @@
 				"goreleaser-bin",
 				"dasel-bin",
 				"visual-studio-code-bin",
-			"brave-bin",
-			"nodenv",
-			"ttf-unifont",
-			"funzzy",
-			"topgrade",
-			"ntfs-3g"
+				"brave-bin",
+				"nodenv",
+				"ttf-unifont",
+				"funzzy",
+				"topgrade"
 			],
 			"package_manager": "yay"
 		}

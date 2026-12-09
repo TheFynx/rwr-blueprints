@@ -7,13 +7,11 @@
 		},
 		"location": "."
 	},
-	// The account the users and bootstrap blueprints shape, defaulting to
-	// levi. Override per machine with RWR_USERNAME=bob (env beats default).
-	"variables": {
-		"userDefined": {
-			"USERNAME": "levi"
-		}
-	},
+	// No user variables and no users blueprint: rwr has no Windows
+	// implementation for the users processor, and every path here is created by
+	// the invoking account. A "userDefined" key would also have to be lower
+	// case to bind at all (viper lower-cases init-file keys), and nothing would
+	// read it.
 	"packageManagers": [
 		{
 			"action": "install",

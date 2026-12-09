@@ -1,5 +1,10 @@
 {
 	"directories": [
+		// One elevated copy for the whole ~/.config tree, so it ends up owned by
+		// the login user rather than by whoever checked the repo out. Files that
+		// carry template actions are deliberately kept out of src/.config: a copy
+		// ships their template text to disk unrendered, so they live in
+		// src/templates/ and are delivered by the templated entries below.
 		{
 			"action":   "copy"
 			"elevated": true
@@ -12,6 +17,16 @@
 		// Alfred stores its preferences in a directory bundle. Treating this as
 		// a file makes the files processor try to open the target directory as a
 		// regular file.
+		//
+		// Alfred's real preferences live in the bundle, not the app's plist. Only
+		// preferences/ and workflows/ are tracked: Databases/ (157M search
+		// index), Assistant/ and Automation/ are machine-local caches that
+		// rebuild themselves. Alfred owns Cmd+Space here - the Spotlight binding
+		// it replaces is disabled in the symbolichotkeys plist.
+		//
+		// The preferences/local/<hash>/ directory is keyed by this machine's
+		// localhash from prefs.json, so on a different machine Alfred ignores it
+		// and writes its own; the non-local prefs still apply.
 		{
 			"action":   "copy"
 			"elevated": false
@@ -37,7 +52,7 @@
 		{
 			"action": "copy"
 			"name":   "com.rszyma.kanata-tray.plist"
-			"source": "./src/.config/kanata-tray/"
+			"source": "./src/templates/"
 			"target": "{{ .User.home }}/Library/LaunchAgents/"
 		},
 		// Rectangle window-manager keybinds and the macOS system hotkey map are
@@ -69,15 +84,6 @@
 			"source": "./src/Library/Application Support/Code/User/"
 			"target": "{{ .User.home }}/Library/Application Support/Code/User/"
 		},
-		// Alfred's real preferences live in the .alfredpreferences bundle, not the
-		// app's plist. Only preferences/ and workflows/ are tracked: Databases/
-		// (157M search index), Assistant/ and Automation/ are machine-local caches
-		// that rebuild themselves. Alfred owns Cmd+Space here - the Spotlight
-		// binding it replaces is disabled in the symbolichotkeys plist.
-		//
-		// The preferences/local/<hash>/ directory is keyed by this machine's
-		// localhash from prefs.json, so on a different machine Alfred ignores it
-		// and writes its own; the non-local prefs still apply.
 		// The blanket .config copy above delivers the shim without its exec bit
 		// guaranteed - enforce it.
 		{
@@ -136,18 +142,20 @@
 			"target": "{{ .User.home }}/.ssh/"
 		},
 		// kanata-tray reads its config from ~/Library/Application Support, not
-		// ~/.config, so the blanket .config copy above lands a copy it ignores;
-		// this template delivers the real one. Rendered as a template because
-		// kanata_config points at an absolute home path. Source lives under
-		// src/.config/ so rwr validate's blueprint walk skips it.
+		// ~/.config, so this is the only delivery of it that matters. Rendered as a
+		// template because kanata_config points at an absolute home path, which is
+		// also why it sits in src/templates/ rather than in the blanket-copied
+		// src/.config tree.
 		{
 			"action": "create"
 			"name":   "kanata-tray.toml"
-			"source": "./src/.config/kanata-tray/"
+			"source": "./src/templates/"
 			"target": "{{ .User.home }}/Library/Application Support/kanata-tray/"
 		},
 		// Passwordless sudo for the kanata binary only - the tray's shim runs
 		// `sudo -n kanata`, and kanata needs root for the virtual HID keyboard.
+		// Rendered from src/templates/ because the rule is written for the login
+		// user, and a raw copy into /etc/sudoers.d would be a syntax error.
 		{
 			"action":   "create"
 			"elevated": true
@@ -155,7 +163,7 @@
 			"mode":     "0440"
 			"name":     "kanata.sudoers"
 			"owner":    "root"
-			"source":   "./src/.config/kanata/"
+			"source":   "./src/templates/"
 			"target":   "/etc/sudoers.d/kanata"
 		},
 		// Same shared fish setup Arch gets (Common/fish). config.fish is rendered,
@@ -168,13 +176,13 @@
 			"target": "{{ .User.home }}/.config/fish/"
 		},
 		{
-			"action": "copy"
+			"action": "create"
 			"name":   "starship.toml"
 			"source": "../../Common/fish/"
 			"target": "{{ .User.home }}/.config/"
 		},
 		{
-			"action": "copy"
+			"action": "create"
 			"name":   "fish_variables"
 			"source": "../../Common/fish/"
 			"target": "{{ .User.home }}/.config/fish/"
@@ -182,7 +190,7 @@
 		// The wine/proton/steam helpers Arch ships (dmm, _steamapps, steamid,
 		// winedpi, winerun) are deliberately absent - protontricks is Linux-only.
 		{
-			"action": "copy"
+			"action": "create"
 			"names": [
 				"dclean.fish",
 				"digga.fish",

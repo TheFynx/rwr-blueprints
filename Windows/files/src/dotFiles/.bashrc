@@ -4,11 +4,9 @@
 # If not running interactively, don't do anything
 [ -z "$PS1" ] && return
 
-# Source global definitions
-if [ -f "/etc/bashrc" ]; then
-  # shellcheck disable=SC1091
-  . /etc/bashrc
-fi
+# Source global definitions. Git Bash has no /etc/bashrc (that is the Linux
+# one); its own /etc/profile already runs for login shells, so nothing is sourced
+# here.
 
 # Load custom dotfiles
 for file in ~/.{path,aliases,functions,extra,exports}; do
@@ -39,7 +37,8 @@ export MCFLY_HISTORY="{{ .User.home }}/.bash_history"
 
 export PROMPT_COMMAND="history -a; history -n"
 
-xset -dpms
+# xset -dpms is omitted: it is an X11 monitor power command and there is no X
+# server on Windows.
 
 # Update the PS1 prompt if powerline-go is available and not in a Linux terminal
 if [ "$TERM" != "linux" ] && [ "$(command -v powerline-go)" ]; then

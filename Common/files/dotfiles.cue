@@ -1,10 +1,9 @@
 // Authoritative Linux dotfile deployment. Lives in Common so every tree
-// (Linux/Arch, Linux/Omarchy, Linux/Debian, Linux/Ubuntu) imports the SAME
-// NOTE: rwr resolves template/copy sources against the IMPORTING tree's
-// directory, not this file's. Every Linux tree sits at Linux/<flavor>/,
-// so ../../../Common/... is correct for all of them - do not 'fix' to ./
-// content: import this file from a tree's "templates" section. NOTE: rwr resolves
-// below resolve relative to Common/files/ no matter who imports it.
+// (Linux/Arch, Linux/Omarchy, Linux/Debian, Linux/Ubuntu) imports the same
+// content: import this file from a tree's "templates" section. NOTE: rwr
+// resolves template/copy sources against the IMPORTING tree's directory, not
+// this file's. Every Linux tree sits at Linux/<flavor>/, so
+// ../../../Common/... is correct for all of them - do not 'fix' to ./.
 {
 	"templates": [
 		{
@@ -20,7 +19,7 @@
 			"target": "{{ .User.home }}/"
 		},
 		{
-			"action": "copy",
+			"action": "create",
 			"name": ".profile",
 			"source": "../../../Common/linux-dotfiles/",
 			"target": "{{ .User.home }}/"

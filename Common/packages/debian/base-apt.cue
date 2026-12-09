@@ -3,6 +3,10 @@
 // Anything missing on either distro lives in Common/scripts/debian/ instead:
 // vendor repos (docker, ghostty, mise, tailscale, vscode, dbeaver, fastfetch)
 // or language installers (cargo/go/npm/pipx tools).
+//
+// fish is here because both trees set it as the login shell in users/users.cue.
+// flatpak is here because Common/scripts/debian/flatpak-apps.sh exits non-zero
+// when the binary is missing.
 {
 	"packages": [
 		{
@@ -16,6 +20,8 @@
 				"wget",
 				"git",
 				"tree",
+				"fish",
+				"flatpak",
 				"unzip",
 				"zip",
 				"unrar-free",

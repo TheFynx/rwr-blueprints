@@ -26,12 +26,16 @@
 			"variables": {
 				"gitEmail": "levi@fynx.me",
 				"gitName": "Levi Smith",
-				"signingKey": "8BF6E0074D7B228F9AF2BC76235C8EE4DF4F8767"
+				// The current signing key: the retired 8BF6E007...4F8767
+				// fingerprint no longer matches Common/credentials/gpg.cue.
+				"signingKey": "4B01A781536D3A8A05D65E63E5A290E73B0C6040"
 			}
 		},
+		// No elevated here: this lands in the user's own
+		// ~/.local/share/applications, so root would leave a file the
+		// desktop's user cannot update.
 		{
 			"action": "create",
-			"elevated": true,
 			"name": "Alacritty.desktop",
 			"source": "./src/desktop/",
 			"target": "{{ .User.home }}/.local/share/applications/"

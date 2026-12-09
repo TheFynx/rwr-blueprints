@@ -5,15 +5,16 @@
 			"target": "{{ .User.home }}/git/thefynx/rwr-blueprints",
 			"url": "https://github.com/thefynx/rwr-blueprints.git"
 		},
-		"location": "."
+		// Exhaustive list: rwr runs only the processors named here. Vendor
+		// repositories land before packages so apt can resolve them, and the
+		// desktop configuration runs last so it applies to an installed system.
+		// There is no scripts module in this tree.
+		"location": ".",
+		"order": ["repositories", "packages", "fonts", "users", "files", "services", "git", "configuration"]
 	},
-	// The account the users blueprints shape, defaulting to levi.
-	// Override per machine with RWR_USERNAME=bob (env beats this default).
-	"variables": {
-		"userDefined": {
-			"USERNAME": "levi"
-		}
-	},
+	// brew and cargo are the only managers anything here installs through;
+	// the GNOME extensions this tree wants are switched on by
+	// configuration/gsettings.cue, not installed by a package manager.
 	"packageManagers": [
 		{
 			"action": "install",
@@ -22,10 +23,10 @@
 		{
 			"action": "install",
 			"name": "cargo"
-		},
-		{
-			"action": "install",
-			"name": "gnome-extensions"
 		}
 	]
+	// The account the users blueprints shape is the invoking user, the one that
+	// runs rwr; RWR_USERNAME overrides it. A "userDefined" default declared
+	// here would never bind: rwr lowercases init-file variable keys, so the
+	// users blueprint reads .User.username instead.
 }

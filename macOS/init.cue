@@ -16,26 +16,26 @@
 		// This list is exhaustive on purpose: rwr runs only the processors named
 		// here, it does not fill in the ones left out, so an omission is a
 		// silently skipped blueprint directory.
+		//
+		// ssh_keys and services are absent because this tree has no blueprint
+		// for either: the only key is declared in bootstrap.cue, and rwr's
+		// macOS services support can only launchctl-load a system
+		// LaunchDaemon, which no package here registers - the ollama agent is
+		// started from scripts/ollama.cue instead.
 		"order": [
 			"repositories",
 			"packages",
-			"ssh_keys",
 			"users",
 			"files",
 			"fonts",
-			"services",
 			"git",
 			"configuration",
 			"scripts",
 		]
 	},
-	// The account the users blueprints shape, defaulting to levi.
-	// Override per machine with RWR_USERNAME=bob (env beats this default).
-	"variables": {
-		"userDefined": {
-			"USERNAME": "levi"
-		}
-	},
+	// No variables block: the account these blueprints shape is the invoking
+	// user, and RWR_USERNAME overrides it. A "userDefined" default declared here
+	// would never bind, because rwr lower-cases init-file variable keys.
 	"packageManagers": [
 		{
 			"action": "install",

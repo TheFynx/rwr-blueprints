@@ -1,20 +1,25 @@
 [user]
 email = {{ .UserDefined.gitEmail }}
 name = {{ .UserDefined.gitName }}
-[include]
-path = {{ .User.home }}/.config/delta/theme.gitconfig
+# No [include] of a delta theme file here: this tree ships no delta payload, and
+# a path to a file that does not exist makes git fail every command.
 [core]
 editor = nvim
 autocrlf = input
 whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
 excludesfile = {{ .User.home }}/.gitignore
-pager = delta
+pager = less -FRX
 [interactive]
-diffFilter = delta --color-only
+# No delta diffFilter: nothing in this tree installs delta, so the interactive
+# diff would try to exec a missing binary.
 [credential]
-helper = cache
+# Git for Windows ships Git Credential Manager; git-credential-cache is not
+# built into it.
+helper = manager
 [commit]
-gpgsign = true
+# No signing key travels with this tree, and gpgsign with no user.signingkey
+# fails every commit.
+gpgsign = false
 [merge]
 conflictstyle = diff3
 [diff]
@@ -22,8 +27,8 @@ tool = difftastic
 algorithm = histogram
 colorMoved = default
 colorMovedWS = allow-indentation-change
-[delta]
-features = fynx
+# No [delta] features = fynx either - that feature is defined by the theme file
+# above, so naming it here would leave delta reporting an unknown feature.
 [difftool]
 prompt = false
 [difftool "difftastic"]

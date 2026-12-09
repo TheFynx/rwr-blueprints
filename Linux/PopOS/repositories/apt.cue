@@ -13,7 +13,9 @@
 		{
 			"action": "add",
 			"arch": "amd64",
-			"channel": "jammy",
+			// Pop!_OS tracks the noble base, so the jammy listing here only
+			// produced uninstallable docker packages.
+			"channel": "noble",
 			"component": "stable",
 			"key_url": "https://download.docker.com/linux/ubuntu/gpg",
 			"name": "docker",
@@ -28,7 +30,9 @@
 			"key_url": "https://dl.google.com/linux/linux_signing_key.pub",
 			"name": "google-chrome",
 			"package_manager": "apt",
-			"url": "http://dl.google.com/linux/chrome/deb/"
+			// https: no reason to fetch a package list over plaintext when the
+			// same host serves it encrypted.
+			"url": "https://dl.google.com/linux/chrome/deb/"
 		},
 		{
 			"action": "add",
@@ -52,7 +56,9 @@
 		{
 			"action": "add",
 			"arch": "amd64",
-			"channel": "jammy",
+			// Same noble base as the docker listing; hashicorp publishes a
+			// noble channel for it.
+			"channel": "noble",
 			"component": "main",
 			"key_url": "https://apt.releases.hashicorp.com/gpg",
 			"name": "hashicorp",

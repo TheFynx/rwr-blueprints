@@ -1,9 +1,11 @@
 {
 	"packages": [
+		// gh (GitHub CLI) rather than hub: hub was retired in favour of gh, so
+		// naming it here installed a tool its own maintainers point away from.
 		{
 			"action": "install",
 			"names": [
-				"hub",
+				"gh",
 				"neovim",
 				"ripgrep",
 				"fd"

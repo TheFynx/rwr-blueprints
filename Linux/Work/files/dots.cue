@@ -41,7 +41,7 @@
 			"target": "{{ .User.home }}/"
 		},
 		{
-			"action": "copy",
+			"action": "create",
 			"name": ".profile",
 			"source": "./src/dotfiles/",
 			"target": "{{ .User.home }}/"

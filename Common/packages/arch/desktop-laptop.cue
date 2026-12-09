@@ -13,7 +13,6 @@
 				"vulkan-mesa-layers",
 				"mesa-utils",
 				"lib32-mesa",
-				"lib32-mpg123",
 				"lib32-glibc",
 				"gameconqueror",
 				"xdotool",

@@ -11,8 +11,6 @@
   }
   order: ["ssh_keys", "packages", "users", "scripts", "files", "services", "git", "configuration"]
  }
- // The account the users blueprints shape, defaulting to levi.
- // Override per machine with RWR_USERNAME=bob (env beats this default).
- variables: userDefined: USERNAME: "levi"
+ // The account shaped is the invoking user; RWR_USERNAME overrides it.
  packageManagers: [{name: "yay", action: "install"}]
 }

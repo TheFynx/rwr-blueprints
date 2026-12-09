@@ -79,11 +79,27 @@ man() {
 # Check if uri is up
 isup() {
   local uri=$1
+  local msg
+  local urgency
 
+  # The 200 branch used to announce "is down" and the failure branch "is up",
+  # which is the opposite verdict for every probe.
   if curl -s --head --request GET "$uri" | grep "200 OK" >/dev/null; then
-    notify-send --urgency=critical "$uri is down"
+    msg="$uri is up"
+    urgency=low
   else
-    notify-send --urgency=low "$uri is up"
+    msg="$uri is down"
+    urgency=critical
+  fi
+
+  # notify-send is libnotify, so it does not exist here; Notification Center
+  # through osascript is the macOS equivalent, with stdout as the last resort.
+  if command -v notify-send &>/dev/null; then
+    notify-send --urgency="$urgency" "$msg"
+  elif command -v osascript &>/dev/null; then
+    osascript -e "display notification \"$msg\" with title \"isup\"" >/dev/null
+  else
+    echo "$msg"
   fi
 }
 

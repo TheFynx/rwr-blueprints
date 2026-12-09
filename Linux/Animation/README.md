@@ -13,8 +13,9 @@ or select it explicitly:
 rwr run all --init-file ./manifest.cue --config-name animation
 ```
 
-Both Omarchy builds appear as matching options. The ordinary `omarchy` entry
-is the default for headless runs without `--config-name`. Direct selection of
+Three Omarchy builds appear as matching options: `omarchy`, `animation`, and
+`work` (the office Lenovo tree). The ordinary `omarchy` entry is the default
+for headless runs without `--config-name`. Direct selection of
 `./Linux/Animation/init.cue` also remains supported.
 
 ## Software
@@ -116,8 +117,8 @@ hosted story service is configured by this build.
 Install these after the blueprint completes. Both recipes download nothing.
 The AUR build expects a vendor installer ZIP that you stage by hand. Keeping
 the vendor ZIP out of provisioning is the point: the payload stays auditable
-and the vendor license stays with you. See [Manual installs](#manual-installs)
-for the staging steps.
+and the vendor license stays with you.
+
 1. Download the Linux installer ZIP from the
    [Blackmagic support page](https://www.blackmagicdesign.com/support/family/davinci-resolve-and-fusion).
 2. With yay available, fetch the recipe: `cd ~/.cache/yay && yay -G davinci-resolve`.

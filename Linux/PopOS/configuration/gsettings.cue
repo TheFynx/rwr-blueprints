@@ -190,42 +190,9 @@
 			},
 			"tool": "gsettings"
 		},
-		{
-			"action": "set",
-			"name": "Set GNOME Gedit plugins settings",
-			"schema": "org.gnome.gedit.plugins",
-			"settings": {
-				"active-plugins": [
-					"filebrowser",
-					"spell",
-					"docinfo",
-					"openlinks",
-					"modelines",
-					"sort"
-				]
-			},
-			"tool": "gsettings"
-		},
-		{
-			"action": "set",
-			"name": "Set GNOME Gedit file browser plugin settings",
-			"schema": "org.gnome.gedit.plugins.filebrowser",
-			"settings": {
-				"root": "file:///",
-				"tree-view": true,
-				"virtual-root": "file:///media/levi/ExtDrive/Backups/Desktop"
-			},
-			"tool": "gsettings"
-		},
-		{
-			"action": "set",
-			"name": "Set GNOME Gedit preferences UI settings",
-			"schema": "org.gnome.gedit.preferences.ui",
-			"settings": {
-				"show-tabs-mode": "auto"
-			},
-			"tool": "gsettings"
-		},
+		// No gedit entries: nothing in this tree installs gedit, so the schemas
+		// are absent and the file-browser block pointed at one machine's
+		// external drive anyway.
 		{
 			"action": "set",
 			"name": "Set GNOME Mutter settings",
@@ -253,16 +220,9 @@
 			},
 			"tool": "gsettings"
 		},
-		{
-			"action": "set",
-			"name": "Set GNOME Nautilus preferences",
-			"schema": "org.gnome.nautilus.preferences",
-			"settings": {
-				"default-folder-viewer": "icon-view",
-				"search-filter-time-type": "last_modified"
-			},
-			"tool": "gsettings"
-		},
+		// No nautilus.preferences entry: default-folder-viewer and
+		// search-filter-time-type were dropped from that schema in Nautilus 43,
+		// so setting them only errors out on a current Pop!_OS.
 		{
 			"action": "set",
 			"name": "Set GNOME Nautilus window state",
@@ -279,7 +239,8 @@
 			"schema": "org.gnome.power-manager",
 			"settings": {
 				"info-history-type": "charge",
-				"info-last-device": "/org/freedesktop/UPower/devices/mouse_hidpp_battery_0",
+				// No info-last-device: it pins the stats to one machine's mouse,
+				// a device that does not exist anywhere else.
 				"info-stats-type": "discharge-accuracy"
 			},
 			"tool": "gsettings"
@@ -326,7 +287,10 @@
 			"schema": "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/",
 			"settings": {
 				"binding": "\u003cSuper\u003et",
-				"command": "/home/levi/.cargo/bin/alacritty",
+				// Bare command name instead of /home/levi/.cargo/bin/alacritty:
+				// ~/.cargo/bin is on PATH from the dotfiles, so this works for
+				// whichever user the tree provisions.
+				"command": "alacritty",
 				"name": "Alacritty"
 			},
 			"tool": "gsettings"

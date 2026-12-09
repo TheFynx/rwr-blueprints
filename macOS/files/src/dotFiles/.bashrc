@@ -15,7 +15,7 @@ export MCFLY_KEY_SCHEME=vim
 export MCFLY_RESULTS_SORT=LAST_RUN
 export MCFLY_FUZZY=1
 export MCFLY_PROMPT="❯❯"
-export MCFLY_HISTORY="/Users/levi/.bash_history"
+export MCFLY_HISTORY="{{ .User.home }}/.bash_history"
 
 # Load custom dotfiles
 for file in ~/.{path,aliases,functions,extra,exports}; do

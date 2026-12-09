@@ -1,0 +1,43 @@
+#!/bin/bash
+# Personal ufw helper for this laptop. Baseline posture (set by
+# rwr scripts/ufw-hardening.sh): deny incoming, allow outgoing, allow routed.
+# Opening something is deliberate and temporary with this tool - nothing on
+# this machine accepts inbound traffic until you say so, and video calls
+# (Zoom/Meet/Teams/Huddles) need no inbound rules because they dial out.
+set -euo pipefail
+
+case "${1:-help}" in
+  status)
+    sudo ufw status verbose
+    ;;
+  allow)
+    [ $# -ge 2 ] || { echo "usage: ufw-work allow <port[/tcp|udp]>"; exit 1; }
+    sudo ufw allow "$2"
+    ;;
+  deny|delete)
+    [ $# -ge 2 ] || { echo "usage: ufw-work deny <port>"; exit 1; }
+    sudo ufw deny "$2"
+    ;;
+  reset)
+    # Back to the baseline; every custom port this machine opened is gone.
+    sudo ufw --force reset
+    sudo ufw default deny incoming
+    sudo ufw default allow outgoing
+    sudo ufw default allow routed
+    sudo ufw --force enable
+    ;;
+  help|-h|--help|*)
+    cat <<'EOF'
+usage: ufw-work <command> [port]
+
+  status              what is open right now
+  allow <port>[/tp]   open an inbound port, e.g.  ufw-work allow 8080/tcp
+  deny  <port>[/tp]   close an inbound port
+  reset               back to the hardened baseline (deny-in, allow-out,
+                      allow routed; removes all custom rules)
+
+Open everything else stays closed. Default needs nothing inbound: it only
+asks which removable ports you want.
+EOF
+    ;;
+esac

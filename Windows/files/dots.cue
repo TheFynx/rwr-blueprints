@@ -1,4 +1,9 @@
 {
+	// Every entry that renders template variables uses action "create": a
+	// template entry is rendered first and then handed to the files processor,
+	// which only installs rendered content under "create" - with "copy" it has
+	// no source file to copy from, warns "Content but action is not 'create'",
+	// and rewrites the action.
 	"templates": [
 		{
 			"action": "create",
@@ -13,7 +18,7 @@
 			"target": "{{ .User.home }}/"
 		},
 		{
-			"action": "copy",
+			"action": "create",
 			"name": ".profile",
 			"source": "./src/dotFiles/",
 			"target": "{{ .User.home }}/"
@@ -29,17 +34,10 @@
 			}
 		},
 		{
-			"action": "copy",
+			"action": "create",
 			"name": "config",
 			"source": "./src/ssh/",
 			"target": "{{ .User.home }}/.ssh/"
-		},
-		{
-			"action": "copy",
-			"elevated": true,
-			"name": "Alacritty.desktop",
-			"source": "./src/desktop/",
-			"target": "{{ .User.home }}/.local/share/applications/"
 		}
 	]
 }

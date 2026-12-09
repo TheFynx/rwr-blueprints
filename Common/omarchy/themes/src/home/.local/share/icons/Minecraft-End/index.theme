@@ -1,0 +1,26 @@
+[Icon Theme]
+Name=Minecraft-End
+Comment=Minecraft pixel accents
+Inherits=Yaru-purple
+Directories=scalable/places,scalable/apps,scalable/status
+
+[scalable/places]
+Size=32
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Places
+
+[scalable/apps]
+Size=32
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Applications
+
+[scalable/status]
+Size=32
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Status

@@ -1,0 +1,1 @@
+{{ .User.username }} ALL=(root) NOPASSWD: {{ if eq .System.osArch `arm64` }}/opt/homebrew/bin/kanata{{ else }}/usr/local/bin/kanata{{ end }}

@@ -33,12 +33,12 @@
 				"gimp",
 				"pavucontrol",
 				"playerctl",
-				"docker",
-				"docker-compose",
+				// No docker, docker-compose or keybase: their repos were Fedora
+				// ones this distro cannot use, and OpenMandriva has no
+				// replacement for them, so nothing here could install them.
 				"brave-browser",
 				"google-chrome-stable",
 				"code",
-				"keybase",
 				"steam",
 				"bat",
 				"eza",

@@ -21,7 +21,7 @@
 				"gzip",
 				"bzip2",
 				"cmake",
-				"pkg-config",
+				"pkgconf",
 				"dua-cli",
 				"diskonaut",
 				"dust",
@@ -53,7 +53,15 @@
 				"jq",
 				"pyenv",
 				"go",
-				"nerd-fonts"
+				"ntfs-3g",
+				"ttf-hack-nerd",
+				"ttf-sourcecodepro-nerd",
+				"ttf-firacode-nerd",
+				"ttf-space-mono-nerd",
+				"ttf-iosevka-nerd",
+				"ttf-iosevkaterm-nerd",
+				"otf-firamono-nerd",
+				"otf-comicshanns-nerd"
 			],
 			"package_manager": "pacman"
 		}

@@ -21,9 +21,17 @@ base. No forks of content that lives once already.
 - AUR is allowed but minimal: `brave-origin-bin`, `visual-studio-code-bin`,
   `opencode-bin`, `crush-bin`, plus the `ai`-gated one.
 - Local AI only, no hosted keys. Ollama runs locally. The aur-sleuth audit
-  backend points at `http://localhost:11434/v1` with model `llama3.1:8b`,
-  one job at a time, audit failures non-fatal. Nothing here configures a
-  hosted API. Ollama Cloud stays a manual step for personal machines only.
+  backend points at `http://localhost:11434/v1` with model
+  `flint-1.1:40B-a2b-q4_K_M`, one job at a time, audit failures non-fatal.
+  Nothing here configures a hosted API. Ollama Cloud stays a manual step for
+  personal machines only.
+- Flint 1.1 replaced the 8B model in the audit for speed. It runs about 30
+  tokens per second on this GPU, where the 8B model managed 10. The tradeoff is
+  a weaker audit: flint lets more through, and `AUDIT_FAILURE_FATAL=false`
+  already keeps an audit miss from stopping an install. Import the model with
+  `ollama create` from its GGUF, or `ollama pull` if the tag is published.
+  Match the tag to `ollama list` before changing it, because ollama normalises
+  model names and the script rewrites the config to whatever the tree says.
 - No work identity in the repo. The work git identity is passed at run time
   as `RWR_*` variables. Nothing to leak. Nothing to rotate in git.
 - Updates stay boring on purpose. There is no approved-software list: Fleet
@@ -66,14 +74,17 @@ base. No forks of content that lives once already.
 
 ## Profiles
 
+Both profiles are opt-in. A plain `rwr all` run applies neither.
+
 | Profile | What it gates |
 |---|---|
-| `ai` | `ollama-cuda` (pacman) and `llama.cpp-cuda-git` (AUR). Opt-in: a plain `rwr all` run without it. crush auto-discovers a local ollama when one is running |
+| `ai` | `ollama-cuda` (pacman) and `llama.cpp-cuda-git` (AUR). Opt-in: a plain `rwr all` run installs neither. crush auto-discovers a local ollama when one is running |
+| `workspace` | `cifs-utils` (pacman) plus the shared workspace scripts. The Unraid share mounts over SMB through Tailscale at `/mnt/dropbox` as a systemd automount, and `~/workspace` links to its `workspace` folder. Off the tailnet the mount stays on demand, and the link is not created until the share answers. Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and `workspace`. Neither value is stored in this repo |
 
 ## Work git identity: run-time variables
 
 `~/.gitconfig` on the work machine *is* the work identity. No per-directory
-switching, no includeIf, no separate file -- this is a work machine, so
+switching, no includeIf, no separate file. This is a work machine, so
 every commit from it is the work identity. The template is rendered from
 run-time variables:
 
@@ -151,8 +162,8 @@ git commit --dry-run -S   # verify the work identity signs
 Default posture (set by the rwr run, not by hand): deny inbound, allow
 outbound, allow routed. Nothing on this machine accepts unsolicited
 traffic, and video calls (Zoom, Meet, Teams, huddles) work because they dial
-out — no port allowances needed. Docker works because allow-routed covers
-its FORWARD chain; containers are not reachable inbound unless you publish
+out. No port allowances are needed. Docker works because allow-routed covers
+its FORWARD chain. Containers are not reachable inbound unless you publish
 ports.
 
 When you need to open something temporarily, use `ufw-work` (installed to
@@ -166,9 +177,9 @@ ufw-work reset             # drop every custom rule, back to the baseline
 ```
 
 Rule of thumb: the baseline exists so nothing listens by default. Opening
-one port is fine; close it when done, or run `ufw-work reset` when in doubt.
+one port is fine. Close it when done, or run `ufw-work reset` when in doubt.
 Publishing a docker port to the LAN (`-p 8080:8080`) bypasses the baseline
-entirely; that is a Docker feature, not a firewall hole you asked rwr for.
+entirely. That is a Docker feature, not a firewall hole you asked rwr for.
 
 ## Post-onboarding (by hand, NOT in rwr)
 
@@ -251,9 +262,10 @@ Fast track: run `./setup.sh`. On a fresh machine, run
 `bash <(curl -fsSL https://raw.githubusercontent.com/TheFynx/rwr-blueprints/master/setup.sh)`.
 The script installs rwr if missing, asks what the run is for, and fills the
 work identity variables. Defaults are shown, and the GPG key can be
-generated in place. It then hands over to the manifest picker, where you
-select `work`. Secrets are never collected. ssh-keygen prompts for the
-ssh-key passphrase during the run, and GPG passphrases stay with the agent.
+generated in place. Answering `w` also passes `--config-name work` to rwr, so
+the work tree runs directly and the manifest picker never opens. Secrets are
+never collected. ssh-keygen prompts for the ssh-key passphrase during the
+run, and GPG passphrases stay with the agent.
 
 One command from a fresh Omarchy install: install rwr and land on the
 manifest's configuration picker. The installer escalates only for the binary
@@ -270,7 +282,7 @@ Manual equivalents:
 
 ```bash
 # Validate the tree (no changes; identity vars render empty here, which is fine):
-rwr validate --blueprints Linux/Work
+rwr validate Linux/Work --blueprints
 
 # Dry run (needs the work identity like a real run):
 RWR_WORKGITNAME='Levi Smith' RWR_WORKGITEMAIL='you@work' \
@@ -281,11 +293,19 @@ RWR_WORKGITNAME='Levi Smith' RWR_WORKGITEMAIL='you@work' \
   rwr all --init-file ./manifest.cue --config-name work
 ```
 
-On rwr 0.6.x, init-file `variables.userDefined` does not reach templates
-(viper lowercases the keys on every version, so an uppercase reference never
-matches). The env-var path is unaffected. This tree's users blueprint no
-longer depends on it: it targets `.User.username`, the invoking account. A
-plain run works without any username variable.
+The account shaped is the one running rwr. This tree declares no username
+default. rwr lowercases init-file variable keys, so a `USERNAME` entry arrived
+as `username`. An uppercase `{{ .UserDefined.USERNAME }}` therefore never
+bound, and a bare reference aborted the users stage with `map has no entry for
+key "USERNAME"`. This tree's users blueprint targets the invoking account and
+keeps the override safe:
+
+```text
+{{ if index .UserDefined `USERNAME` }}{{ index .UserDefined `USERNAME` }}{{ else }}{{ .User.username }}{{ end }}
+```
+
+`RWR_USERNAME=bob` overrides it when exported. The init file keeps an empty
+`variables.userDefined` map.
 
 A run without `RWR_WORKGITNAME` or `RWR_WORKGITEMAIL` fails loudly. Real
 runs stop at `scripts/git-identity-guard.sh`. Dry runs stop at the strict

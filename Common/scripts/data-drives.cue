@@ -3,6 +3,9 @@
 // absent disks even when a run is not profile-filtered.
 
 // Two scripts keep a home-link conflict from preventing the mount step.
+// `source` resolves from the importing tree's scripts/ directory, not from this
+// file: rwr joins the walked blueprint file's dir with source + name, so every
+// importer at Linux/<tree>/scripts/ reaches Common/scripts/ through ../../../.
 {
 	"scripts": [
 		{
@@ -11,7 +14,7 @@
 			"elevated": true,
 			"name": "data-drives.sh",
 			"profiles": ["data-drives"],
-			"source": "./"
+			"source": "../../../Common/scripts"
 		},
 		{
 			"action": "run",
@@ -19,7 +22,7 @@
 			"elevated": true,
 			"name": "home-links.sh",
 			"profiles": ["data-drives"],
-			"source": "./"
+			"source": "../../../Common/scripts"
 		}
 	]
 }

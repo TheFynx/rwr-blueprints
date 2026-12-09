@@ -17,7 +17,7 @@
 			"url": "https://github.com/TheFynx/rwr-blueprints.git"
 		}
 		// nvim/AstroNvim moved out of here: the unpinned rolling clone broke too
-		// often. Arch now pins it to a template commit via scripts/nvim.cue.
-		// macOS has no nvim entry right now - re-add pinned there when wanted.
+		// often. The Arch-family trees pin it to a template commit via
+		// Common/scripts/nvim.sh instead.
 	]
 }

@@ -60,76 +60,85 @@ if [ -d "{{ .User.home }}/.local/share/JetBrains/Toolbox/scripts" ]; then
   export PATH="$PATH:{{ .User.home }}/.local/share/JetBrains/Toolbox/scripts"
 fi
 
+# brew lives under /opt/homebrew on Apple Silicon and /usr/local on Intel, so
+# every path below is derived from the prefix that exists on this machine.
+HOMEBREW_PREFIX=""
 if [ -d "/opt/homebrew/bin" ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+  HOMEBREW_PREFIX="/opt/homebrew"
+elif [ -d "/usr/local/Homebrew/bin" ]; then
+  HOMEBREW_PREFIX="/usr/local"
 fi
 
-if [ -d "/opt/homebrew/opt/coreutils/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
-  export MANPATH="/opt/homebrew/opt/coreutils/libexec/gnuman:$MANPATH"
+if [ -n "$HOMEBREW_PREFIX" ]; then
+  eval "$("$HOMEBREW_PREFIX/bin/brew" shellenv)"
 fi
 
-if [ -d "/opt/homebrew/opt/make/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
-  export MANPATH="/opt/homebrew/opt/make/libexec/gnuman:$MANPATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin:$PATH"
+  export MANPATH="$HOMEBREW_PREFIX/opt/coreutils/libexec/gnuman:$MANPATH"
 fi
 
-if [ -d "/opt/homebrew/opt/m4/bin" ]; then
-  export PATH="/opt/homebrew/opt/m4/bin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/make/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/make/libexec/gnubin:$PATH"
+  export MANPATH="$HOMEBREW_PREFIX/opt/make/libexec/gnuman:$MANPATH"
 fi
 
-if [ -d "/opt/homebrew/opt/file-formula/bin" ]; then
-  export PATH="/opt/homebrew/opt/file-formula/bin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/m4/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/m4/bin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/unzip/bin" ]; then
-  export PATH="/opt/homebrew/opt/unzip/bin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/file-formula/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/file-formula/bin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/flex/bin" ]; then
-  export PATH="/opt/homebrew/opt/flex/bin:$PATH"
-  export LDFLAGS="-L/opt/homebrew/opt/flex/lib"
-  export CPPFLAGS="-I/opt/homebrew/opt/flex/include"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/unzip/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/unzip/bin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/bison/bin" ]; then
-  export PATH="/opt/homebrew/opt/bison/bin:$PATH"
-  export LDFLAGS="-L/opt/homebrew/opt/bison/lib"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/flex/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/flex/bin:$PATH"
+  export LDFLAGS="-L$HOMEBREW_PREFIX/opt/flex/lib"
+  export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/flex/include"
 fi
 
-if [ -d "/opt/homebrew/opt/openssl@3/bin" ]; then
-  export PATH="/opt/homebrew/opt/openssl@3/bin:$PATH"
-  export LDFLAGS="-L/opt/homebrew/opt/openssl@3/lib"
-  export CPPFLAGS="-I/opt/homebrew/opt/openssl@3/include"
-  export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@3/lib/pkgconfig"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/bison/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/bison/bin:$PATH"
+  export LDFLAGS="-L$HOMEBREW_PREFIX/opt/bison/lib"
 fi
 
-if [ -d "/opt/homebrew/opt/ed/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/ed/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/openssl@3/bin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/openssl@3/bin:$PATH"
+  export LDFLAGS="-L$HOMEBREW_PREFIX/opt/openssl@3/lib"
+  export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/openssl@3/include"
+  export PKG_CONFIG_PATH="$HOMEBREW_PREFIX/opt/openssl@3/lib/pkgconfig"
 fi
 
-if [ -d "/opt/homebrew/opt/findutils/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/findutils/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/ed/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/ed/libexec/gnubin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/gnu-indent/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/gnu-indent/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/findutils/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/findutils/libexec/gnubin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/gnu-sed/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/gnu-indent/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/gnu-indent/libexec/gnubin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/gnu-tar/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/gnu-tar/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/gnu-which/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/gnu-which/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/gnu-tar/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/gnu-tar/libexec/gnubin:$PATH"
 fi
 
-if [ -d "/opt/homebrew/opt/grep/libexec/gnubin" ]; then
-  export PATH="/opt/homebrew/opt/grep/libexec/gnubin:$PATH"
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/gnu-which/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/gnu-which/libexec/gnubin:$PATH"
+fi
+
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/opt/grep/libexec/gnubin" ]; then
+  export PATH="$HOMEBREW_PREFIX/opt/grep/libexec/gnubin:$PATH"
 fi
 
 if [ -d "{{ .User.home }}/.krew" ]; then

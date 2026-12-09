@@ -35,17 +35,6 @@
 				"curl"
 			],
 			"package_manager": "dnf"
-		},
-		{
-			"action": "remove",
-			"names": [
-				"docker",
-				"docker-compose",
-				"podman-docker",
-				"runc",
-				"containerd"
-			],
-			"package_manager": "dnf"
 		}
 	],
 	"ssh_keys": [
