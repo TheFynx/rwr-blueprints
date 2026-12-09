@@ -26,18 +26,20 @@ rwr resolves them against the importing tree's `files/` directory, not this one.
 | `minecraft-deepstone` | cave stone | 4 shared pieces from `src/minecraft/backgrounds` |
 | `minecraft-nether` | netherrack and lava | same 4 |
 | `minecraft-end` | end stone and void | same 4 |
-| `autobot-ark` | Transformers G1 Autobots, black space with crimson and electric blue | 10 at 3840x2160, shipped by both G1 themes |
-| `decepticon-nemesis` | Transformers G1 Decepticons, void black with Decepticon violet | the same 10 |
+| `autobot-ark` | Transformers G1 Autobots, black space with crimson and electric blue | 4 Autobot pieces at 3840x2160 |
+| `decepticon-nemesis` | Transformers G1 Decepticons, void black with Decepticon violet | 6 Decepticon pieces at 3840x2160 |
+| `tmnt-half-shell` | Teenage Mutant Ninja Turtles, sewer black and turtle green with bandana accents | 9 character pieces at 3840x2160 |
+| `eighties-action` | Eighties action, chrome steel with neon red and cyan on VHS black | 9 action pieces at 3840x2160 |
 
-All six are installed. Only `midgar-mako` is activated, in
+All eight are installed. Only `midgar-mako` is activated, in
 `configuration.cue`. Switch with `omarchy theme set <theme>` or the theme
 manager plugin. The Minecraft themes ship no `backgrounds/` of their own. The
 4 images are stored once under `src/minecraft/` and copied into each of the
 three directories, so a re-crop touches one file instead of three.
 
 The two Transformers themes form a faction pair: same layout, same icon
-vocabulary, opposite insignia. Both ship the same ten 4K wallpapers, so
-switching faction never leaves the desktop without art, and each carries a
+vocabulary, opposite insignia, and split art: the Autobot wallpapers ship with
+`autobot-ark`, the Decepticon ones with `decepticon-nemesis`. Each carries a
 `background-sources.md` recording the supplied source and the export chain per
 file. The insignia in the bar, the icon theme and the lock design were traced
 from the emblem art supplied for the theme, so they match it rather than

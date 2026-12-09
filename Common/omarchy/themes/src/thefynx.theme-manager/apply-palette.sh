@@ -15,7 +15,7 @@ wallpaper="$2"
 themes="$HOME/.config/omarchy/themes/$theme"
 state="$HOME/.local/state/omarchy/current/theme"
 
-for name in shell.toml hyprland.lua colors.toml; do
+for name in shell.toml hyprland.lua; do
   if [[ -f "$themes/$name" ]]; then
     cp -f "$themes/$name" "$state/$name"
   fi

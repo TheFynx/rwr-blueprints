@@ -1,0 +1,129 @@
+# Teenage Mutant Ninja Turtles — Half Shell. Sewer black and turtle green, bandana colours as the accent hues.
+
+[bar]
+background = "#030604"
+background-alpha = 1.0
+text = "#e8f4ea"
+active = "#f5a623"
+scale-with-font = true
+size-horizontal = 30
+size-vertical = 30
+
+[hyprland]
+active-border = "rgba(4ade80ee) rgba(2f7bffee) rgba(f5a623aa) 45deg"
+active-border-foreground = "rgba(4ade80cc) rgba(2f7bffcc) 45deg"
+
+[controls]
+normal-color = "#e8f4ea"
+normal-fill-alpha = 0.05
+normal-border = "#7d9384"
+normal-border-width = 1
+normal-border-alpha = 0.35
+hover-cursor-color = "#f5a623"
+hover-cursor-fill-alpha = 0.1
+hover-cursor-border = "#f5a623"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.8
+focus-color = "#4ade80"
+focus-fill-alpha = 0.12
+focus-border = "#4ade80"
+focus-border-width = 2
+focus-border-alpha = 1.0
+selected-color = "#4ade80"
+selected-fill-alpha = 0.17
+selected-border = "#4ade80"
+selected-border-width = 1
+selected-border-alpha = 1.0
+pressed-fill-alpha = 0.22
+selection-fill-alpha = 0.35
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+
+[font]
+base-size = 12
+
+[popups]
+background = "#0b1a12"
+background-alpha = 1.0
+text = "#e8f4ea"
+border = "hyprland.active-border"
+border-alpha = 1.0
+
+[tooltip]
+background = "#0b1a12"
+background-alpha = 0.97
+text = "#e8f4ea"
+border = "#f5a623"
+border-alpha = 0.6
+
+[notifications]
+background = "#0b1a12"
+background-alpha = 1.0
+text = "#e8f4ea"
+border = "hyprland.active-border"
+border-alpha = 1.0
+countdown = "#4ade80"
+
+[launcher]
+background = "#0b1a12"
+background-alpha = 0.98
+text = "#e8f4ea"
+border = "hyprland.active-border-foreground"
+border-alpha = 1.0
+scrim = "#050907"
+scrim-alpha = 0.65
+selected-background = "#4ade80"
+selected-background-alpha = 0.16
+selected-text = "#f4fbf5"
+selected-border = "#4ade80"
+selected-border-alpha = 0.7
+
+[menu]
+background = "#0b1a12"
+background-alpha = 0.98
+text = "#e8f4ea"
+border = "hyprland.active-border-foreground"
+border-alpha = 1.0
+scrim = "#050907"
+scrim-alpha = 0.65
+selected-background = "#4ade80"
+selected-background-alpha = 0.16
+selected-text = "#f4fbf5"
+selected-border = "#4ade80"
+selected-border-alpha = 0.7
+
+[polkit]
+background = "#0b1a12"
+background-alpha = 1.0
+text = "#e8f4ea"
+text-error = "#e23b3b"
+border = "hyprland.active-border"
+border-error = "#e23b3b"
+border-alpha = 1.0
+scrim = "#050907"
+scrim-alpha = 0.55
+accent = "#4ade80"
+
+[lock]
+background = "#0b1a12"
+background-alpha = 0.94
+text = "#e8f4ea"
+placeholder = "#7d9384"
+text-error = "#e23b3b"
+border = "#7d9384"
+border-active = "hyprland.active-border"
+border-error = "#e23b3b"
+border-alpha = 1.0
+selection = "#4ade80"
+selection-alpha = 0.45
+
+[image-picker]
+scrim = "#050907"
+scrim-alpha = 0.55
+text = "#e8f4ea"
+selected-border = "#4ade80"
+selected-border-alpha = 1.0
+unselected-border = "#e8f4ea"
+unselected-border-alpha = 0.28

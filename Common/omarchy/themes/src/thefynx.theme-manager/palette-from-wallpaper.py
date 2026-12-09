@@ -230,7 +230,9 @@ def main() -> int:
     lines.append('selection_foreground = "%s"' % hex_of(bright_foreground))
     lines.append('selection_background = "%s"' % hex_of(selection))
     lines.append("")
-    (theme_dir / "colors.toml").write_text("\n".join(lines) + "\n")
+    # colors.toml stays the theme's own palette: writing it makes Omarchy
+    # regenerate every app theme, which recolours the browser. Only the shell
+    # and window borders follow the wallpaper.
     derived = {key: hex_of(rgb) for key, rgb in ordered}
     recolour_file(theme_dir / "shell.toml", theme_dir / "shell.base.toml", original, derived)
     recolour_file(theme_dir / "hyprland.lua", theme_dir / "hyprland.base.lua", original, derived)

@@ -1,0 +1,36 @@
+# Teenage Mutant Ninja Turtles — Half Shell. Sewer black and turtle green, bandana colours as the accent hues.
+mode = "dark"
+
+accent = "#4ade80"
+selection = "#123f24"
+muted = "#7d9384"
+background = "#050907"
+dark_background = "#030604"
+darker_background = "#020403"
+lighter_background = "#10251a"
+
+foreground = "#e8f4ea"
+dark_foreground = "#8aa393"
+light_foreground = "#b9d3c2"
+bright_foreground = "#f4fbf5"
+
+red = "#e23b3b"
+yellow = "#f5c542"
+orange = "#f5a623"
+green = "#4ade80"
+cyan = "#38d6c8"
+blue = "#2f7bff"
+magenta = "#b06bff"
+brown = "#8a6a52"
+bright_red = "#ff6b6b"
+bright_yellow = "#ffe08a"
+bright_green = "#8bf7b0"
+bright_cyan = "#86ecf0"
+bright_blue = "#7aaaff"
+bright_magenta = "#d3b8ff"
+
+# Turtle green into Leo blue with Mikey orange on focus.
+hyprland_active_border = "rgba(4ade80ee) rgba(2f7bffee) rgba(f5a623aa) 45deg"
+hyprland_inactive_border = "rgba(123425cc)"
+selection_foreground = "#f4fbf5"
+selection_background = "#123f24"

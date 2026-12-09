@@ -22,25 +22,16 @@ and window borders.
 
 ## Backgrounds
 
-Ten wallpapers rotate in the background picker. Both G1 themes ship the same ten,
-so switching faction never leaves the desktop without art. Each is exported at
-3840x2160 from a roughly 1672x941 source.
+Four Autobot wallpapers rotate in the background picker, each exported at
+3840x2160:
 
 1. `backgrounds/optimus-steel-and-shadows.jpg`: Optimus Prime, steel and shadow.
 2. `backgrounds/grimlock-roars.jpg`: Grimlock in mechanical glory.
 3. `backgrounds/wheeljack-neon.jpg`: Wheeljack, neon armor portrait.
 4. `backgrounds/autobots-assemble.jpg`: the Autobots assembled beneath their HQ.
-5. `backgrounds/megatron-neon-commander.jpg`: Megatron, neon commander.
-6. `backgrounds/decepticon-armada.jpg`: the Decepticon armada beneath Cybertron.
-7. `backgrounds/starscream-crimson.jpg`: Starscream, crimson portrait.
-8. `backgrounds/soundwave-tape-deck.jpg`: Soundwave, the tape deck.
-9. `backgrounds/devastator-neon-titan.jpg`: Devastator, neon construction titan.
-10. `backgrounds/unicron-cosmic-ring.jpg`: Unicron against the cosmic ring.
 
-`background-sources.md` records the supplied source and the export chain per file.
-
-`preview.png` is a render of this theme over `optimus-steel-and-shadows.jpg`,
-so the switcher card shows Optimus rather than the shared first background.
+The Decepticon pieces ship with `decepticon-nemesis` only.
+`background-sources.md` records the supplied source and the export chain.
 
 
 ## Replacing a background

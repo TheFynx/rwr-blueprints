@@ -22,5 +22,13 @@
   "decepticon-nemesis": {
     "icons": "Decepticon-Nemesis",
     "lock_design": "my-decepticon"
+  },
+  "tmnt-half-shell": {
+    "icons": "Adwaita",
+    "lock_design": "my-tmnt"
+  },
+  "eighties-action": {
+    "icons": "Adwaita",
+    "lock_design": "my-eighties"
   }
 }

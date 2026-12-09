@@ -1,0 +1,36 @@
+# Eighties Action — chrome steel, neon red and cyan, VHS black.
+mode = "dark"
+
+accent = "#ff2e63"
+selection = "#3d1226"
+muted = "#8b95a6"
+background = "#06070b"
+dark_background = "#040508"
+darker_background = "#020305"
+lighter_background = "#131725"
+
+foreground = "#e6ecf5"
+dark_foreground = "#8b95a6"
+light_foreground = "#bac6d6"
+bright_foreground = "#f5f8ff"
+
+red = "#ff3355"
+yellow = "#ffd23f"
+orange = "#ff8a3d"
+green = "#3fe0a0"
+cyan = "#22d3ee"
+blue = "#4f8cff"
+magenta = "#e879ff"
+brown = "#9a8570"
+bright_red = "#ff768f"
+bright_yellow = "#ffe38a"
+bright_green = "#7df7c4"
+bright_cyan = "#86ecff"
+bright_blue = "#8cb4ff"
+bright_magenta = "#f2a6ff"
+
+# Neon red into chrome cyan with synth magenta on focus.
+hyprland_active_border = "rgba(ff2e63ee) rgba(22d3eeee) rgba(e879ffaa) 45deg"
+hyprland_inactive_border = "rgba(1b2133cc)"
+selection_foreground = "#f5f8ff"
+selection_background = "#3d1226"

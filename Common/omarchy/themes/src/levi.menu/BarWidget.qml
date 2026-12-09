@@ -7,7 +7,7 @@ BarWidget {
   id: root
   moduleName: "omarchy.menu"
   property string themeSlug: ""
-  readonly property var vectorThemes: ["midgar-mako", "autobot-ark", "decepticon-nemesis"]
+  readonly property var vectorThemes: ["midgar-mako", "autobot-ark", "decepticon-nemesis", "tmnt-half-shell", "eighties-action"]
   readonly property bool themed: themeSlug.indexOf("minecraft-") === 0 || vectorThemes.indexOf(themeSlug) >= 0
   readonly property bool smoothIcon: themeSlug.indexOf("minecraft-") !== 0
   FileView {

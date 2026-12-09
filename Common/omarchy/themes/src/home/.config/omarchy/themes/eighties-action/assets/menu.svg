@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Retro sun">
+  <defs>
+    <clipPath id="sun"><rect x="8" y="6" width="48" height="34"/></clipPath>
+  </defs>
+  <circle cx="32" cy="26" r="22" fill="#ff2e63" clip-path="url(#sun)"/>
+  <g stroke="#06070b" stroke-width="3">
+    <path d="M10 22h44"/><path d="M12 28h40"/><path d="M14 34h36"/><path d="M16 40h32"/>
+  </g>
+  <g stroke="#22d3ee" stroke-width="2" fill="none">
+    <path d="M4 60 60 60"/><path d="M12 60 24 46"/><path d="M52 60 40 46"/>
+    <path d="M22 60 30 46"/><path d="M42 60 34 46"/><path d="M32 60 32 46"/>
+  </g>
+  <path d="M8 46h48" stroke="#e879ff" stroke-width="2"/>
+</svg>
