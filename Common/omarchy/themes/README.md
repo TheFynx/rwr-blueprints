@@ -29,7 +29,7 @@ rwr resolves them against the importing tree's `files/` directory, not this one.
 | `autobot-ark` | Transformers G1 Autobots, black space with crimson and electric blue | 4 Autobot pieces at 3840x2160 |
 | `decepticon-nemesis` | Transformers G1 Decepticons, void black with Decepticon violet | 6 Decepticon pieces at 3840x2160 |
 | `tmnt-half-shell` | Teenage Mutant Ninja Turtles, sewer black and turtle green with bandana accents | 9 character pieces at 3840x2160 |
-| `eighties-action` | Eighties action, chrome steel with neon red and cyan on VHS black | 9 action pieces at 3840x2160 |
+| `eighties-action` | Eighties action, chrome steel with neon red and cyan on VHS black | 8 action pieces at 3840x2160 |
 
 All eight are installed. Only `midgar-mako` is activated, in
 `configuration.cue`. Switch with `omarchy theme set <theme>` or the theme

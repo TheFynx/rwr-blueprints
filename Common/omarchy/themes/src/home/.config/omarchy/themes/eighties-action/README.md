@@ -13,9 +13,9 @@ ED-209, Judge Dredd, the Terminator, Ash, the Predator and the xenomorph.
 
 ## Backgrounds
 
-Nine wallpapers: eight character portraits at 2688x1512 upscaled to 3840x2160,
-and one native 3840x2160 RoboCop piece. The five personal headshots in the
-source folder are not part of this theme. `background-sources.md` records the
+Eight character wallpapers at 2688x1512 upscaled to 3840x2160. RoboCop appears
+once, holding his gun up. The five personal headshots in the source folder are
+not part of this theme. `background-sources.md` records the
 export chain per file.
 
 ## Icons
