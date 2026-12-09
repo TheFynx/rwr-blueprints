@@ -41,7 +41,9 @@ BarWidget {
     onPressed: function(button) {
       if (!root.bar) return
       if (button === Qt.RightButton) root.bar.run("xdg-terminal-exec")
-      else root.bar.run("omarchy-shell shell toggle omarchy.menu '{\"menu\":\"root\"}'")
+      // The clone is the menu provider here, so the button opens it by its own
+      // id; omarchy.menu is disabled next to it.
+      else root.bar.run("omarchy-shell shell toggle levi.menu '{\"menu\":\"root\"}'")
     }
   }
 }

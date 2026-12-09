@@ -20,7 +20,5 @@
     "category": "Compositor",
     "allowMultiple": false
   },
-  "omarchy": {
-    "clonedFrom": "omarchy.menu"
-  }
+  "omarchy": {}
 }
