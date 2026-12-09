@@ -1,0 +1,38 @@
+@define-color accent_color #2f7bff;
+@define-color accent_bg_color #2f7bff;
+@define-color accent_fg_color #05070c;
+@define-color window_bg_color #05070c;
+@define-color window_fg_color #dfe7f2;
+@define-color view_bg_color #03050a;
+@define-color view_fg_color #dfe7f2;
+@define-color headerbar_bg_color #101c33;
+@define-color headerbar_fg_color #dfe7f2;
+@define-color card_bg_color #101c33;
+@define-color card_fg_color #dfe7f2;
+@define-color dialog_bg_color #05070c;
+@define-color dialog_fg_color #dfe7f2;
+@define-color popover_bg_color #101c33;
+@define-color popover_fg_color #dfe7f2;
+@define-color sidebar_bg_color #03050a;
+@define-color sidebar_fg_color #dfe7f2;
+@define-color theme_bg_color #05070c;
+@define-color theme_fg_color #dfe7f2;
+@define-color theme_base_color #03050a;
+@define-color theme_text_color #dfe7f2;
+@define-color theme_selected_bg_color #14264a;
+@define-color theme_selected_fg_color #dfe7f2;
+@define-color warning_color #f0c96b;
+@define-color error_color #ff2b2b;
+@define-color success_color #2f7bff;
+window, dialog, .background { background-color: #05070c; color: #dfe7f2; }
+headerbar, .titlebar { background: #101c33; color: #dfe7f2; border-bottom: 1px solid #2f7bff; border-radius: 3px 3px 0 0; }
+button { border-radius: 3px; background-image: none; background-color: #101c33; color: #dfe7f2; border: 1px solid #8292a8; }
+button:hover { border-color: #38e0ff; background-color: #14264a; }
+button:checked, button.suggested-action { background: #14264a; color: #f4f8ff; border-color: #2f7bff; }
+entry, textview, .view { background: #03050a; color: #dfe7f2; border: 1px solid #8292a8; border-radius: 3px; }
+entry:focus { border-color: #2f7bff; box-shadow: 0 0 0 1px #2f7bff; }
+selection, row:selected { background-color: #14264a; color: #f4f8ff; }
+progressbar progress, scale highlight { background: #2f7bff; border-radius: 3px; }
+scale slider { background: #38e0ff; border-radius: 3px; }
+scrollbar slider { background: #8292a8; border-radius: 3px; min-width: 8px; min-height: 8px; }
+popover, menu { background: #101c33; color: #dfe7f2; border: 1px solid #2f7bff; border-radius: 3px; }

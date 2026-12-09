@@ -14,5 +14,13 @@
   "midgar-mako": {
     "icons": "Midgar-Mako",
     "lock_design": "my-midgar"
+  },
+  "autobot-ark": {
+    "icons": "Autobot-Ark",
+    "lock_design": "my-autobot"
+  },
+  "decepticon-nemesis": {
+    "icons": "Decepticon-Nemesis",
+    "lock_design": "my-decepticon"
   }
 }

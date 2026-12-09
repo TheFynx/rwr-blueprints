@@ -7,7 +7,9 @@ BarWidget {
   id: root
   moduleName: "omarchy.menu"
   property string themeSlug: ""
-  readonly property bool minecraft: themeSlug.indexOf("minecraft-") === 0 || themeSlug === "midgar-mako"
+  readonly property var vectorThemes: ["midgar-mako", "autobot-ark", "decepticon-nemesis"]
+  readonly property bool themed: themeSlug.indexOf("minecraft-") === 0 || vectorThemes.indexOf(themeSlug) >= 0
+  readonly property bool smoothIcon: themeSlug.indexOf("minecraft-") !== 0
   FileView {
     path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme.name"
     watchChanges: true
@@ -23,17 +25,17 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.minecraft ? "" : "\ue900"
-    hasVisualContent: root.minecraft || text !== ""
+    text: root.themed ? "" : "\ue900"
+    hasVisualContent: root.themed || text !== ""
     fontFamily: "omarchy"
     horizontalMargin: 7.5
-    implicitWidth: root.minecraft ? 38 : Math.max(30, implicitHeight)
+    implicitWidth: root.themed ? 38 : Math.max(30, implicitHeight)
     Image {
       anchors.centerIn: parent
       width: 24; height: 24
-      visible: root.minecraft
-      source: root.minecraft ? "file://" + Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/assets/menu.svg?v=4-" + root.themeSlug : ""
-      smooth: root.themeSlug === "midgar-mako"
+      visible: root.themed
+      source: root.themed ? "file://" + Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/assets/menu.svg?v=5-" + root.themeSlug : ""
+      smooth: root.smoothIcon
       cache: false
     }
     onPressed: function(button) {

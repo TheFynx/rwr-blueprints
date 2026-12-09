@@ -1,0 +1,39 @@
+# Transformers G1 — Decepticon Nemesis
+# Near-black void, gunmetal plating, Decepticon violet, crimson optic.
+mode = "dark"
+
+accent = "#8f3bff"
+selection = "#2a1350"
+muted = "#8d80a3"
+
+background = "#07040c"
+dark_background = "#04020a"
+darker_background = "#020106"
+lighter_background = "#180e28"
+
+foreground = "#e6dcf5"
+dark_foreground = "#9b8db0"
+light_foreground = "#c6b9dc"
+bright_foreground = "#faf5ff"
+
+red = "#ff2b3d"
+yellow = "#e0bb55"
+orange = "#ff8a4d"
+green = "#3fd6a0"
+cyan = "#4fd6ff"
+blue = "#5f8cff"
+magenta = "#e06bff"
+brown = "#96807a"
+
+bright_red = "#ff6b7a"
+bright_yellow = "#f2d585"
+bright_green = "#7bf0c6"
+bright_cyan = "#8ce6ff"
+bright_blue = "#93b4ff"
+bright_magenta = "#f0a6ff"
+
+# Energon magenta into Decepticon violet, Soundwave blue on focus.
+hyprland_active_border = "rgba(e06bffee) rgba(8f3bffee) rgba(4fd6ffaa) 45deg"
+hyprland_inactive_border = "rgba(2a1350cc)"
+selection_foreground = "#faf5ff"
+selection_background = "#2a1350"
