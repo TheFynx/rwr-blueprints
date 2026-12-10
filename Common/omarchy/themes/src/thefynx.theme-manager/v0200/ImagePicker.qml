@@ -4895,6 +4895,20 @@ Item {
         }
 
         Text {
+          visible: root.wallpaperPickerActive && !root.wallhavenMode && !root.catalogMode && !root.iconsMode && !root.iconsBrowseMode
+          width: parent.width
+          text: "Ctrl+P apply palette from this wallpaper  ·  Ctrl+Shift+P reset to the theme default"
+          color: root.foreground
+          opacity: 0.8
+          style: Text.Outline
+          styleColor: root.chromeOutline
+          font.pixelSize: Style.font.caption
+          horizontalAlignment: Text.AlignHCenter
+          elide: Text.ElideRight
+          textFormat: Text.PlainText
+        }
+
+        Text {
           visible: root.themeCollectionsActive && !root.filterText && themeCollections.hint !== ""
           width: parent.width
           text: themeCollections.hint

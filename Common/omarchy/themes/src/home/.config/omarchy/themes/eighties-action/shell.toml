@@ -1,37 +1,37 @@
-# Eighties Action — chrome steel, neon red and cyan, VHS black.
+# Eighties Action — chrome steel with an amber RoboCop glow, neon cyan accents, VHS black.
 
 [bar]
-background = "#040508"
+background = "#050403"
 background-alpha = 1.0
-text = "#e6ecf5"
-active = "#22d3ee"
+text = "#f0eae2"
+active = "#ffd23f"
 scale-with-font = true
 size-horizontal = 30
 size-vertical = 30
 
 [hyprland]
-active-border = "rgba(ff2e63ee) rgba(22d3eeee) rgba(e879ffaa) 45deg"
-active-border-foreground = "rgba(ff2e63cc) rgba(22d3eecc) 45deg"
+active-border = "rgba(ff9a3cee) rgba(22d3eeee) rgba(ffd23faa) 45deg"
+active-border-foreground = "rgba(ff9a3ccc) rgba(22d3eecc) 45deg"
 
 [controls]
-normal-color = "#e6ecf5"
+normal-color = "#f0eae2"
 normal-fill-alpha = 0.05
-normal-border = "#8b95a6"
+normal-border = "#9a8f80"
 normal-border-width = 1
 normal-border-alpha = 0.35
-hover-cursor-color = "#e879ff"
+hover-cursor-color = "#ffd23f"
 hover-cursor-fill-alpha = 0.1
-hover-cursor-border = "#e879ff"
+hover-cursor-border = "#ffd23f"
 hover-cursor-border-width = 1
 hover-cursor-border-alpha = 0.8
-focus-color = "#ff2e63"
+focus-color = "#ff9a3c"
 focus-fill-alpha = 0.12
-focus-border = "#ff2e63"
+focus-border = "#ff9a3c"
 focus-border-width = 2
 focus-border-alpha = 1.0
-selected-color = "#ff2e63"
+selected-color = "#ff9a3c"
 selected-fill-alpha = 0.17
-selected-border = "#ff2e63"
+selected-border = "#ff9a3c"
 selected-border-width = 1
 selected-border-alpha = 1.0
 pressed-fill-alpha = 0.22
@@ -45,85 +45,85 @@ scale-with-font = true
 base-size = 12
 
 [popups]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 1.0
-text = "#e6ecf5"
+text = "#f0eae2"
 border = "hyprland.active-border"
 border-alpha = 1.0
 
 [tooltip]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 0.97
-text = "#e6ecf5"
-border = "#22d3ee"
+text = "#f0eae2"
+border = "#ffd23f"
 border-alpha = 0.6
 
 [notifications]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 1.0
-text = "#e6ecf5"
+text = "#f0eae2"
 border = "hyprland.active-border"
 border-alpha = 1.0
-countdown = "#ff2e63"
+countdown = "#ff9a3c"
 
 [launcher]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 0.98
-text = "#e6ecf5"
+text = "#f0eae2"
 border = "hyprland.active-border-foreground"
 border-alpha = 1.0
-scrim = "#06070b"
+scrim = "#070605"
 scrim-alpha = 0.65
-selected-background = "#ff2e63"
+selected-background = "#ff9a3c"
 selected-background-alpha = 0.16
-selected-text = "#f5f8ff"
-selected-border = "#ff2e63"
+selected-text = "#fbf7f1"
+selected-border = "#ff9a3c"
 selected-border-alpha = 0.7
 
 [menu]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 0.98
-text = "#e6ecf5"
+text = "#f0eae2"
 border = "hyprland.active-border-foreground"
 border-alpha = 1.0
-scrim = "#06070b"
+scrim = "#070605"
 scrim-alpha = 0.65
-selected-background = "#ff2e63"
+selected-background = "#ff9a3c"
 selected-background-alpha = 0.16
-selected-text = "#f5f8ff"
-selected-border = "#ff2e63"
+selected-text = "#fbf7f1"
+selected-border = "#ff9a3c"
 selected-border-alpha = 0.7
 
 [polkit]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 1.0
-text = "#e6ecf5"
-text-error = "#ff3355"
+text = "#f0eae2"
+text-error = "#ff3b30"
 border = "hyprland.active-border"
-border-error = "#ff3355"
+border-error = "#ff3b30"
 border-alpha = 1.0
-scrim = "#06070b"
+scrim = "#070605"
 scrim-alpha = 0.55
-accent = "#ff2e63"
+accent = "#ff9a3c"
 
 [lock]
-background = "#0e1220"
+background = "#14100b"
 background-alpha = 0.94
-text = "#e6ecf5"
-placeholder = "#8b95a6"
-text-error = "#ff3355"
-border = "#8b95a6"
+text = "#f0eae2"
+placeholder = "#9a8f80"
+text-error = "#ff3b30"
+border = "#9a8f80"
 border-active = "hyprland.active-border"
-border-error = "#ff3355"
+border-error = "#ff3b30"
 border-alpha = 1.0
-selection = "#ff2e63"
+selection = "#ff9a3c"
 selection-alpha = 0.45
 
 [image-picker]
-scrim = "#06070b"
+scrim = "#070605"
 scrim-alpha = 0.55
-text = "#e6ecf5"
-selected-border = "#ff2e63"
+text = "#f0eae2"
+selected-border = "#ff9a3c"
 selected-border-alpha = 1.0
-unselected-border = "#e6ecf5"
+unselected-border = "#f0eae2"
 unselected-border-alpha = 0.28
