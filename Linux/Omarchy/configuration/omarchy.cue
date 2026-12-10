@@ -24,7 +24,7 @@ configurations: [{
         {
             id: "omarchy.workspaces"
             enabled: true
-            widget: {visible: true, section: "left", after: "levi.menu"}
+            widget: {visible: true, section: "left", after: "omarchy.menu"}
         },
         {
             id: "io.github.sirjul1337.lock-explorer"

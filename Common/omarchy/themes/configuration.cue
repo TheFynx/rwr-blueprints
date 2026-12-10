@@ -11,21 +11,25 @@ configurations: [{
   id: "omarchy.menu"
   enabled: true
  }, {
+  // The stock picker stays off: our fork is the picker, and two pickers on one
+  // keybind is what sent clicks to the wrong one.
   id: "omarchy.image-picker"
-  enabled: true
+  enabled: false
  }, {
   id: "levi.menu"
   source: {path: "src/levi.menu"}
   enabled: false
  }, {
+  // Our fork is the picker. It answers the image-picker summons because it
+  // declares that clone, and it carries the 4.6 background-summon fix.
   id: "thefynx.theme-manager"
   source: {path: "src/thefynx.theme-manager"}
-  enabled: false
+  enabled: true
  }, {
   id: "io.github.mtolhuys.theme-manager"
   enabled: false
  }]
- theme: {name: "midgar-mako", active: true}
+ theme: {name: "eighties-action", active: true}
  hooks: [
   {event: "theme-set", name: "50-omasettings-render", source: "src/hooks/50-omasettings-render"},
   {event: "theme-set", name: "90-minecraft-integration", source: "src/hooks/90-minecraft-integration"},
