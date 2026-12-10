@@ -121,4 +121,7 @@ configurations: [{
     // activates midgar-mako, installs the levi.menu widget and the theme
     // hooks, and disables the stock omarchy.menu.
     import: "../../../Common/omarchy/themes/configuration.cue"
+}, {
+    tool: "omarchy"
+    import: "../../../Common/omarchy/plugins/configuration.cue"
 }]

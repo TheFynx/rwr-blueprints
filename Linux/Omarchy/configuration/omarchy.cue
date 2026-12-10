@@ -119,4 +119,7 @@ configurations: [{
 }, {
     tool: "omarchy"
     import: "../../../Common/omarchy/themes/configuration.cue"
+}, {
+    tool: "omarchy"
+    import: "../../../Common/omarchy/plugins/configuration.cue"
 }]

@@ -1484,6 +1484,18 @@ Item {
     showStatus("Deriving a palette from " + path.split("/").pop())
   }
 
+  // Ctrl+Shift+P: put the theme's own palette back from the backups the
+  // derivation wrote, then re-apply it the same way, bar and borders only.
+  function resetPalette() {
+    if (!wallpaperPickerActive) return
+    const theme = String(currentThemeName || "")
+    if (!theme) return
+    const wallpaper = String(currentPaletteSource() || currentItem()?.filePath || "")
+    resetRun.command = [pluginScriptPath("reset-palette.sh"), theme, wallpaper]
+    resetRun.start()
+    showStatus("Resetting the palette for " + theme)
+  }
+
   function startThemeSwitcher() {
     switcherRun.switcherKind = "themes"
     switcherRun.command = [omarchyBin + "/omarchy-theme-switcher"]
@@ -2580,6 +2592,25 @@ Item {
   // The switchers open Omarchy's own menus and live as long as the picker
   // they open; a menu the user left open for half an hour is ended.
   Run {
+    id: resetRun
+    environment: root.omarchyEnvironment
+    deadlineMs: 30000
+    maxBytes: 4096
+    onFinished: function(result) {
+      if (result.state === "ok") {
+        showStatus("Palette reset to the theme default")
+        return
+      }
+      if (result.state === "exit" && result.exitCode === 3) {
+        showStatus("Nothing to reset: this theme still has its own palette")
+        return
+      }
+      const detail = String(result.stderr || result.reason || "").trim()
+      showStatus("Reset failed: " + result.state + (detail ? " " + detail : ""))
+    }
+  }
+
+  Run {
     id: paletteProc
     environment: root.omarchyEnvironment
     deadlineMs: 60000
@@ -3080,6 +3111,12 @@ Item {
             && (event.modifiers & Qt.ControlModifier) !== 0
             && root.canOpenIconsMode) {
           root.openIcons()
+          event.accepted = true
+        } else if (event.key === Qt.Key_P
+                   && (event.modifiers & Qt.ControlModifier) !== 0
+                   && (event.modifiers & Qt.ShiftModifier) !== 0
+                   && root.wallpaperPickerActive) {
+          root.resetPalette()
           event.accepted = true
         } else if (event.key === Qt.Key_P
                    && (event.modifiers & Qt.ControlModifier) !== 0
