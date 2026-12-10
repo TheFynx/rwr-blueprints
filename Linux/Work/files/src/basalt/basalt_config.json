@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "{{ .User.home }}/git/public/basalt/models/qwen4-uncensored.basalt",
+      "alias": "Qwen4-Uncensored"
+    },
+    {
+      "model": "{{ .User.home }}/git/public/basalt/models/inkling2-uncensored.basalt",
+      "alias": "Inkling2-Uncensored"
+    }
+  ],
+  "engine": {
+    "gpu": "0",
+    "max-context": 32768,
+    "kv": "int8",
+    "kv-resident": 20480,
+    "vram-reserve-mib": 1536,
+    "ram-reserve-mib": 16384,
+    "resident-experts": true,
+    "resident-budget-gib": 32,
+    "checkpoint-pool-mib": 1024,
+    "prompt-cache": 4,
+    "max-running": 1,
+    "vision": "off",
+    "idle-unload": 900,
+    "min-free-vram-mib": 2048
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080,
+    "lazy": true
+  }
+}

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Start Basalt under the user service. Refuses a risky start and keeps the
+# API key out of the process list.
+set -euo pipefail
+
+PREFIX="${BASALT_PREFIX:-$HOME/git/public/basalt}"
+CONFIG="${BASALT_CONFIG:-$HOME/.config/basalt/basalt_config.json}"
+KEY="${BASALT_API_KEY_FILE:-$HOME/.config/basalt/api-key}"
+BIN="$PREFIX/bin/basalt"
+
+say() { printf 'basalt: %s\n' "$*"; }
+die() { printf 'basalt: %s\n' "$*" >&2; exit 1; }
+
+[ -x "$BIN" ] || die "missing $BIN; run rwr all --profile ai"
+[ -r "$CONFIG" ] || die "missing $CONFIG"
+
+ac=0
+for p in /sys/class/power_supply/*/online; do
+	[ -r "$p" ] || continue
+	[ "$(cat "$p")" = 1 ] && ac=1
+done
+if [ "$ac" = 0 ] && [ "${BASALT_ALLOW_BATTERY:-0}" != 1 ]; then
+	die "on battery; plug in or set BASALT_ALLOW_BATTERY=1"
+fi
+
+if command -v powerprofilesctl >/dev/null 2>&1; then
+	profile="$(powerprofilesctl get 2>/dev/null || true)"
+	[ "$profile" = "power-saver" ] && say "power profile is power-saver; decode will be slower"
+fi
+
+avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
+need_kb=$(( 24 * 1024 * 1024 ))
+if [ "$avail_kb" -lt "$need_kb" ]; then
+	die "only $(( avail_kb / 1024 / 1024 )) GiB available; need 24 GiB"
+fi
+
+if command -v nvidia-smi >/dev/null 2>&1; then
+	apps="$(nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>/dev/null || true)"
+	if [ -n "$apps" ] && [ "${BASALT_ALLOW_GPU_SHARE:-0}" != 1 ]; then
+		printf 'basalt: another CUDA process owns the GPU:\n%s\n' "$apps" >&2
+		die "stop it or set BASALT_ALLOW_GPU_SHARE=1"
+	fi
+fi
+
+ulimit -l unlimited 2>/dev/null || say "memlock limit not raised; the engine will log if it stops short"
+
+args=(serve --config "$CONFIG")
+[ -r "$KEY" ] && args+=(--api-key-file "$KEY")
+
+exec "$BIN" "${args[@]}"

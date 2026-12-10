@@ -1,0 +1,27 @@
+[Unit]
+Description=Basalt local inference server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/git/public/basalt
+ExecStart=%h/.local/bin/basalt-serve
+Restart=no
+OOMPolicy=stop
+KillSignal=SIGINT
+TimeoutStopSec=30
+LimitMEMLOCK=infinity
+MemoryHigh=60G
+MemoryMax=70G
+MemorySwapMax=0
+CPUQuota=75%
+CPUWeight=50
+Nice=10
+IOSchedulingClass=idle
+IOWeight=50
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

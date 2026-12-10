@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "== service =="
+systemctl --user --no-pager --lines=8 status basalt.service 2>&1 || true
+echo
+echo "== memory =="
+free -h
+echo
+echo "== gpu =="
+nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu,temperature.gpu,power.draw --format=csv 2>/dev/null || true
+echo
+echo "== compute =="
+nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>/dev/null || true
+echo
+echo "== health =="
+curl -fsS --max-time 5 http://127.0.0.1:8080/health 2>/dev/null || echo "not answering"

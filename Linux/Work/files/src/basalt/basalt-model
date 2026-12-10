@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Basalt model helper: download a .basalt pack, convert a GGUF or checkpoint,
+# inspect a GGUF, or print checksums. Run as the login user, outside rwr.
+set -euo pipefail
+
+PREFIX="${BASALT_PREFIX:-$HOME/git/public/basalt}"
+MODELS="${BASALT_MODELS_DIR:-$PREFIX/models}"
+VENV="$PREFIX/.venv"
+HF="$VENV/bin/hf"
+[ -x "$HF" ] || HF="$VENV/bin/huggingface-cli"
+
+say() { printf 'basalt-model: %s\n' "$*"; }
+die() { printf 'basalt-model: %s\n' "$*" >&2; exit 1; }
+
+run_quiet() {
+	if command -v ionice >/dev/null 2>&1; then
+		nice -n 10 ionice -c3 "$@"
+	else
+		nice -n 10 "$@"
+	fi
+}
+
+need_venv() {
+	[ -x "$VENV/bin/python" ] || die "missing $VENV; run rwr all --profile ai"
+	mkdir -p "$MODELS"
+}
+
+hf_cmd() {
+	[ -x "$HF" ] || die "huggingface_hub is not installed; run rwr all --profile ai"
+	if [ -z "${HF_TOKEN:-}" ] && [ ! -s "${HF_HOME:-$HOME/.cache/huggingface}/token" ]; then
+		say "no Hugging Face token found. For gated repos run: $HF auth login"
+	fi
+	"$HF" "$@"
+}
+
+verify_sha() {
+	local file="$1" want="$2" got
+	[ -n "$want" ] || return 0
+	got="$(sha256sum "$file" | awk '{print $1}')"
+	if [ "$got" != "$want" ]; then
+		die "sha256 mismatch for $file: expected $want, got $got"
+	fi
+	say "sha256 ok: $got"
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift || true
+
+case "$cmd" in
+download)
+	need_venv
+	[ $# -ge 2 ] || die "usage: basalt-model download REPO FILE [--name NAME] [--revision REV] [--sha256 HEX]"
+	repo="$1"
+	file="$2"
+	shift 2
+	name=""
+	rev="main"
+	sha=""
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		--name) name="$2"; shift 2 ;;
+		--revision) rev="$2"; shift 2 ;;
+		--sha256) sha="$2"; shift 2 ;;
+		*) die "unknown option: $1" ;;
+		esac
+	done
+	case "$file" in
+	*.basalt) ;;
+	*) die "download expects a .basalt file; use 'basalt-model convert' for GGUF or checkpoints" ;;
+	esac
+	[ -n "$name" ] || name="$(basename "$file" .basalt)"
+	hf_cmd download "$repo" "$file" --revision "$rev" --local-dir "$MODELS"
+	src="$MODELS/$file"
+	if [ ! -f "$src" ]; then
+		src="$(find "$MODELS" -type f -name "$(basename "$file")" -print -quit)"
+	fi
+	[ -n "${src:-}" ] && [ -f "$src" ] || die "download did not produce $file"
+	dst="$MODELS/$name.basalt"
+	[ "$src" = "$dst" ] || mv -f "$src" "$dst"
+	verify_sha "$dst" "$sha"
+	say "ready: $dst"
+	;;
+convert)
+	need_venv
+	kind=""
+	path=""
+	name=""
+	sha=""
+	while [ $# -gt 0 ]; do
+		case "$1" in
+		--gguf) kind="gguf"; path="$2"; shift 2 ;;
+		--checkpoint) kind="checkpoint"; path="$2"; shift 2 ;;
+		--name) name="$2"; shift 2 ;;
+		--sha256) sha="$2"; shift 2 ;;
+		*) break ;;
+		esac
+	done
+	[ -n "$kind" ] || die "convert needs --gguf FILE or --checkpoint DIR"
+	[ -n "$name" ] || die "convert needs --name NAME"
+	[ -e "$path" ] || die "missing $path"
+	out="$MODELS/$name.basalt"
+	extra=("$@")
+	if [ "$kind" = "gguf" ]; then
+		case " ${extra[*]} " in
+		*" --mmproj "*|*" --no-vision "*) ;;
+		*) extra+=(--no-vision) ;;
+		esac
+	fi
+	say "converting $path to $out"
+	run_quiet "$VENV/bin/python" "$PREFIX/tools/convert/convert.py" "--$kind" "$path" --out "$out" --name "$name" "${extra[@]}"
+	verify_sha "$out" "$sha"
+	say "ready: $out"
+	;;
+inspect)
+	need_venv
+	[ $# -eq 1 ] || die "usage: basalt-model inspect MODEL.gguf"
+	"$VENV/bin/python" - "$1" <<'PY'
+import sys
+import gguf
+reader = gguf.GGUFReader(sys.argv[1])
+for key in reader.fields:
+    if key.endswith(("architecture", "block_count", "embedding_length", "expert_count")):
+        print(key, reader.fields[key].parts[-1])
+PY
+	;;
+list)
+	need_venv
+	ls -lh "$MODELS"/*.basalt 2>/dev/null || say "no models in $MODELS"
+	;;
+sha256)
+	need_venv
+	if [ $# -eq 0 ]; then
+		compgen -G "$MODELS/*.basalt" >/dev/null || die "no models in $MODELS"
+		set -- "$MODELS"/*.basalt
+	fi
+	sha256sum "$@"
+	;;
+*)
+	cat <<'EOF'
+usage:
+  basalt-model download REPO FILE.basalt [--name NAME] [--revision REV] [--sha256 HEX]
+  basalt-model convert --gguf FILE --name NAME [convert.py args]
+  basalt-model convert --checkpoint DIR --name NAME [convert.py args]
+  basalt-model inspect MODEL.gguf
+  basalt-model list
+  basalt-model sha256 [FILE...]
+EOF
+	;;
+esac

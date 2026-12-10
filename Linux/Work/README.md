@@ -78,8 +78,95 @@ Both profiles are opt-in. A plain `rwr all` run applies neither.
 
 | Profile | What it gates |
 |---|---|
-| `ai` | `ollama-cuda` (pacman) and `llama.cpp-cuda-git` (AUR). Opt-in: a plain `rwr all` run installs neither. crush auto-discovers a local ollama when one is running |
+| `ai` | `ollama-cuda` (pacman), `llama.cpp-cuda-git` (AUR), and Basalt built from source. Opt-in: a plain `rwr all` run installs none of them. crush auto-discovers a local ollama when one is running |
 | `workspace` | `cifs-utils` (pacman) plus the shared workspace scripts. The Unraid share mounts over SMB through Tailscale at `/mnt/dropbox` as a systemd automount, and `~/workspace` links to its `workspace` folder. Off the tailnet the mount stays on demand, and the link is not created until the share answers. Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and `workspace`. Neither value is stored in this repo |
+
+## Basalt (ai profile)
+
+The `ai` profile also builds Basalt, a CUDA inference server for the work
+laptop's RTX PRO 1000 Blackwell. It is opt-in: a plain `rwr all` run installs
+neither the packages nor the build.
+
+The tree installs `cuda`, `cmake`, `ninja`, `python`, `ffmpeg`, and `curl`,
+then runs `basalt-build.sh`. The script pins the reviewed commit
+`1ceae23cc41ac90475613335baf92593897d442e`. It builds the `qwen4exp` and
+`inkling2` architectures, creates the Python venv, and installs the runtime
+requirements plus `huggingface_hub` and `gguf`. It runs under `nice` with four
+threads left for the desktop and stops on battery. The build uses `python`
+from `PATH`. Set `BASALT_PYTHON=python3.12` if the default Python cannot
+install the pinned requirements.
+
+Models are not downloaded by the profile. `basalt-model` handles a download,
+a GGUF or checkpoint conversion, an inspection, and checksums:
+
+```bash
+basalt-model download REPO FILE.basalt --name qwen4-uncensored --revision SHA --sha256 HEX
+basalt-model convert --gguf MODEL.gguf --name qwen4-uncensored
+basalt-model convert --checkpoint DIR --name inkling2-uncensored
+basalt-model inspect MODEL.gguf
+basalt-model list
+```
+
+The config expects `models/qwen4-uncensored.basalt` and
+`models/inkling2-uncensored.basalt`. Only one model is loaded at a time, so
+the two packs do not both take memory. Both uncensored models must match the
+supported architectures. Qwen4 must be Qwen4-35B-A3B for `qwen4exp`. Inkling
+must be Inkling 2 Mini at 24 layers, 2304 wide, 128 experts for `inkling2`.
+Check the GGUF keys before converting. A different architecture or size does
+not load.
+
+A GGUF conversion defaults to `--no-vision`. Pass `--mmproj FILE` if the model
+has a vision projector. Converted packs are slower than the official
+`.basalt` files. That is expected.
+
+Run one conversion at a time. A conversion can take a lot of RAM.
+
+This is a work machine. Confirm the model license and the Fleet policy before
+using an uncensored pack on work data.
+
+The server starts on demand, not at login:
+
+```bash
+basalt-start
+basalt-status
+basalt-stop
+```
+
+Enable it at login with `systemctl --user enable basalt.service` if you want
+that.
+
+`basalt.service` is a systemd user unit with a hard budget: 60 GiB high,
+70 GiB maximum, no swap, 75 percent CPU, idle I/O, and `OOMPolicy=stop`.
+`ram-reserve-mib` is 16 GiB. `basalt-serve` refuses to start on battery or
+with less than 24 GiB available, and checks for another CUDA process. The
+config starts lazy and unloads after 15 minutes idle, so the model costs no
+memory until a request arrives and gives it back afterwards. Basalt still
+reserves the expert cache at load, not per request. The config caps that
+reservation at 32 GiB and keeps 16 GiB free. Set `mmap-experts` to `true` in
+the engine block if you want the experts demand-paged from disk instead. The
+first rounds are slower.
+
+Gated Hugging Face repos need a login once:
+
+```bash
+~/git/public/basalt/.venv/bin/hf auth login
+```
+
+The token stays in `~/.cache/huggingface/`, never in this repo. For a model
+that is already local, convert it directly and skip the download.
+
+Ollama, llama.cpp, and Basalt cannot all hold the 8 GiB GPU. Stop the others
+before starting Basalt if VRAM is short. The service caps memory but not
+memory bandwidth, so heavy prefill can still make the desktop lag. Keep
+`max-context` at 32768 unless the machine stays responsive.
+
+The build needs the NVIDIA driver R580 or newer, compute capability 12.0, and
+the CUDA host compiler that the Arch `cuda` package pairs with. The script
+reads `/etc/profile.d/cuda.sh` and passes `NVCC_CCBIN` only when it is set.
+
+If the engine logs that page-locking stopped short, raise the user's memlock
+limit with a `user@.service` drop-in that sets `LimitMEMLOCK=infinity`, then
+log in again.
 
 ## Work git identity: run-time variables
 

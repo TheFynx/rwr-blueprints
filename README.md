@@ -120,7 +120,7 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `desktop`    | workstation packages (graphics base, desktop apps)         |
 | `radeon`     | AMD GPU stack: vulkan-radeon, radeontop, amdgpu_top        |
 | `nvidia`     | NVIDIA GPU stack: nvidia-dkms, nvidia-utils                |
-| `ai`         | local AI tools. Brew ollama and gemini-cli on macOS, with the ollama service and the qwen3.8:27b-mlx pull. ollama-rocm on Arch. Crush's client config in `Common/crush/crushrc`: the home AI server over Tailscale MagicDNS, and Ollama Cloud via `$OLLAMA_API_KEY`. The `crush-bin` AUR package |
+| `ai`         | local AI tools. Brew ollama and gemini-cli on macOS, with the ollama service and the qwen3.8:27b-mlx pull. ollama-rocm on Arch. Crush's client config in `Common/crush/crushrc`: the home AI server over Tailscale MagicDNS, and Ollama Cloud via `$OLLAMA_API_KEY`. The `crush-bin` AUR package. On Work it also builds the Basalt CUDA server and its model tooling |
 | `data-drives`| /drives/{home,games,storage} fstab mounts + home symlinks  |
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
 | `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |
@@ -144,7 +144,9 @@ this repo. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and
 `Linux/Arch`, `Linux/Omarchy` and `Linux/Work` all import the shared workspace
 scripts, and Arch and Work also gate `cifs-utils` on the profile. The office
 laptop therefore names `workspace` exactly as the desktop does. Work's other
-profile is `ai`, which gates `ollama-cuda` and `llama.cpp-cuda-git`.
+profile is `ai`, which gates `ollama-cuda`, `llama.cpp-cuda-git`, and the
+Basalt server built from source. See `Linux/Work/README.md` for the build,
+model conversion, and resource limits.
 
 `printer` points CUPS at the office Brother MFC-L3780CDW. It installs the
 vendor driver (`brother-mfc-l3780cdw`) plus `cups-filters`/`cups-browsed`,

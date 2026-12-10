@@ -135,6 +135,11 @@ case "$shape" in
                     ;;
             esac
         fi
+
+        # Work runs do not otherwise collect profiles. Basalt and the other AI
+        # tools stay behind --profile ai.
+        answer "profiles (comma list: ai, workspace; Enter for none) [] " ""
+        PROFILES="$ANSWER"
         ;;
     *)
         # Personal trees gate machine-specific bits behind --profile.
@@ -146,6 +151,7 @@ esac
 echo
 echo "Ready. Collected for this run:"
 env | grep '^RWR_' | sort | sed 's/^/  /'
+if [ -n "${PROFILES:-}" ]; then echo "  profiles: $PROFILES"; fi
 echo "  ssh-key passphrase: prompted by ssh-keygen during the run (not a variable)"
 echo "  GPG passphrase:     prompted by pinentry, held by the agent"
 echo
