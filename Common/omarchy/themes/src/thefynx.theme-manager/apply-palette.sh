@@ -26,4 +26,7 @@ omarchy-theme-bg-set "$wallpaper" >/dev/null 2>&1 || true
 # Reload the shell's config in place. Restarting the shell from inside a
 # plugin's own child process kills the shell before it can relaunch, and the
 # session is left with no bar and no keybinds.
-omarchy-shell shell reloadConfig >/dev/null 2>&1 || true
+# Repaint every shell surface, not just the config: the bar, popups, menus
+# and tooltips read their colours at load, so a detached restart is scheduled
+# after this script exits, never from inside the shell's own child process.
+systemd-run --user --quiet --on-active=1 omarchy-restart-shell >/dev/null 2>&1 || true

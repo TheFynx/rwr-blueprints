@@ -149,6 +149,24 @@ def rewrite_borders(theme_dir: pathlib.Path, accent: tuple[int, int, int], secon
         text = re.sub(r'active-border-foreground = "[^"]*"', 'active-border-foreground = "%s"' % fg, text, count=1)
         shell.write_text(text)
 
+def recolour_popups(path: pathlib.Path, popup: tuple[int, int, int]) -> None:
+    """Give every popup surface the derived panel colour.
+
+    shell.toml names its own panel colour per section (popups, tooltips,
+    notifications, launcher, menu, polkit, lock). Those values are not theme
+    palette keys, so the value substitution above cannot see them; rewriting
+    the background of those sections is what makes the popups follow.
+    """
+    if not path.exists():
+        return
+    hex_popup = hex_of(popup)
+    sections = ("popups", "tooltip", "notifications", "launcher", "menu", "polkit", "lock")
+    text = path.read_text()
+    for section in sections:
+        pattern = re.compile(r"(\[%s\]\n(?:[^\[]|\[(?!/)*?)*?background\s*=\s*=\s*)\"#?[0-9a-fA-F]{6}\"" % re.escape(section))
+        text = pattern.sub(lambda m: m.group(1) + '"%s"' % hex_popup, text, count=1)
+    path.write_text(text)
+
 BRIGHT_KEYS = [
     "red", "yellow", "orange", "green", "cyan", "blue", "magenta", "brown",
     "bright_red", "bright_yellow", "bright_green", "bright_cyan",
@@ -237,6 +255,7 @@ def main() -> int:
     recolour_file(theme_dir / "shell.toml", theme_dir / "shell.base.toml", original, derived)
     recolour_file(theme_dir / "hyprland.lua", theme_dir / "hyprland.base.lua", original, derived)
     rewrite_borders(theme_dir, accent, secondary)
+    recolour_popups(theme_dir / "shell.toml", mix(background, accent, 0.16))
     print("accent %s from %s" % (accent_hex, wallpaper.name))
     return 0
 
