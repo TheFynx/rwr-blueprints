@@ -3884,6 +3884,10 @@ Item {
                     opacity: 0.8
                     font.pixelSize: Style.font.caption
                     textFormat: Text.PlainText
+                    ToolTip.visible: hovered.containsMouse
+                    ToolTip.text: "Apply a palette derived from this wallpaper (Ctrl+P), or reset to the theme's own palette (Ctrl+Shift+P)"
+                    ToolTip.delay: 400
+                    HoverHandler { id: hovered }
                   }
                 }
               }
