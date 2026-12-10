@@ -3877,6 +3877,14 @@ Item {
                     font.weight: Font.DemiBold
                     textFormat: Text.PlainText
                   }
+
+                  Text {
+                    text: "Ctrl+P apply  ·  Ctrl+Shift+P reset"
+                    color: root.foreground
+                    opacity: 0.8
+                    font.pixelSize: Style.font.caption
+                    textFormat: Text.PlainText
+                  }
                 }
               }
             }
