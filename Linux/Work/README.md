@@ -165,7 +165,9 @@ memory bandwidth, so heavy prefill can still make the desktop lag. Keep
 
 The build expects the NVIDIA driver R580 or newer and builds for sm_120. It
 warns if `nvidia-smi` does not report compute capability 12.0. The script
-reads `/etc/profile.d/cuda.sh` and passes `NVCC_CCBIN` only when it is set.
+reads `NVCC_CCBIN` from `/etc/profile.d/cuda.sh` and passes it only when it is
+set. It reads the value instead of sourcing the file, because that drop-in
+calls the `append_path` helper from `/etc/profile`, which no later shell has.
 
 If the engine logs that page-locking stopped short, raise the user's memlock
 limit with a `user@.service` drop-in that sets `LimitMEMLOCK=infinity`, then

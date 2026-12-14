@@ -88,9 +88,13 @@ fi
 
 mkdir -p "$PREFIX/models"
 
-if [ -r /etc/profile.d/cuda.sh ]; then
-	# shellcheck disable=SC1091
-	. /etc/profile.d/cuda.sh
+if [ -z "${NVCC_CCBIN:-}" ] && [ -r /etc/profile.d/cuda.sh ]; then
+	# The drop-in is written for /etc/profile and calls its append_path
+	# helper, which /etc/profile removes before any later shell sees it. Run
+	# it in a subshell with a no-op helper and keep only NVCC_CCBIN; sourcing
+	# it here aborts the build under set -e.
+	NVCC_CCBIN="$( append_path() { :; }; . /etc/profile.d/cuda.sh >/dev/null 2>&1; printf '%s' "${NVCC_CCBIN:-}" )"
+	[ -n "$NVCC_CCBIN" ] && export NVCC_CCBIN
 fi
 
 cuda_args=()
