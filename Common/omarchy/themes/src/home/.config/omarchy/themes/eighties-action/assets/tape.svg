@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Audio cassette">
+  <rect x="4" y="16" width="56" height="32" rx="3" fill="#0b0908" stroke="#22d3ee" stroke-width="2"/>
+  <rect x="9" y="21" width="46" height="7" fill="#ff9a3c" opacity=".75"/>
+  <circle cx="22" cy="36" r="6" fill="none" stroke="#e879ff" stroke-width="2"/>
+  <circle cx="42" cy="36" r="6" fill="none" stroke="#e879ff" stroke-width="2"/>
+  <circle cx="22" cy="36" r="2" fill="#e879ff"/>
+  <circle cx="42" cy="36" r="2" fill="#e879ff"/>
+  <path d="M12 44h40" stroke="#ff3b30" stroke-width="2"/>
+</svg>

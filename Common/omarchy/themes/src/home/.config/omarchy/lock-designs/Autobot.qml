@@ -35,7 +35,7 @@ DesignBase {
     }
     Row {
      spacing: 10
-     Repeater { model: ["insignia","energon","blaster","gear"]
+     Repeater { model: ["energon","blaster","gear"]
       Image { required property string modelData; width: 28; height: 28; source: lock.assetRoot+modelData+".svg"; cache: false }
      }
      Text { text: "SESSION LOCKED"; anchors.verticalCenter: parent.verticalCenter; color: Commons.Color.lock.placeholder; font.family: Style.font.family; font.pixelSize: 11; font.letterSpacing: 1 }

@@ -105,9 +105,11 @@ they stay inside this directory.
 ## Lock designs
 
 `src/home/.config/omarchy/lock-designs/` holds `Midgar.qml`, `Minecraft.qml`,
-`Autobot.qml` and `Decepticon.qml` for lock-explorer. `profiles.json` names the
-design each theme wants. `apply.py` sets it through the lock-explorer plugin
-settings.
+`Autobot.qml`, `Decepticon.qml`, `Eighties.qml` and `Tmnt.qml` for lock-explorer.
+Each design uses the theme's `menu.svg` as the header emblem and a row of
+distinct theme icons. Do not repeat `insignia.svg` in that row. In several
+themes it is the same file as `menu.svg`. `profiles.json` names the design each
+theme wants. `apply.py` sets it through the lock-explorer plugin settings.
 
 The two Transformer designs draw the faction insignia from the active theme's
 `assets/menu.svg`, over the energy, blaster and gear row, and sign off with the

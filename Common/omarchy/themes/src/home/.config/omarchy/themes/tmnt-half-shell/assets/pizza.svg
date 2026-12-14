@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pizza slice">
+  <path d="M12 18 52 18 32 58Z" fill="#f5c542" stroke="#8a6a52" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M17 21 47 21 32 50Z" fill="#f5a623"/>
+  <circle cx="24" cy="26" r="3" fill="#e23b3b"/>
+  <circle cx="40" cy="27" r="3" fill="#e23b3b"/>
+  <circle cx="32" cy="38" r="3" fill="#e23b3b"/>
+  <path d="M12 18q20-8 40 0" fill="none" stroke="#8a6a52" stroke-width="4" stroke-linecap="round"/>
+</svg>

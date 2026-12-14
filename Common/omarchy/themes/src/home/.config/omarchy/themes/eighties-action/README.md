@@ -21,7 +21,9 @@ export chain per file.
 ## Icons
 
 The bar menu draws a striped retro sun (`assets/menu.svg`). The icon theme is
-the stock `Adwaita`. The lock design is `Eighties.qml`.
+the stock `Adwaita`. The lock design is `Eighties.qml`. Its icon row adds a VHS
+cassette, an audio cassette and a play symbol (`assets/vhs.svg`,
+`assets/tape.svg`, `assets/play.svg`).
 
 ## Regenerating
 

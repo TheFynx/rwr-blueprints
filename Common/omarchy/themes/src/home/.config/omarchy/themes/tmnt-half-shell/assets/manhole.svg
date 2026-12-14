@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Manhole cover">
+  <circle cx="32" cy="32" r="24" fill="#050907" stroke="#4ade80" stroke-width="2"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#2f7bff" stroke-width="1.5"/>
+  <g stroke="#4ade80" stroke-width="1.5" opacity=".7">
+    <path d="M18 24h28"/><path d="M18 32h28"/><path d="M18 40h28"/>
+    <path d="M24 18v28"/><path d="M32 18v28"/><path d="M40 18v28"/>
+  </g>
+</svg>

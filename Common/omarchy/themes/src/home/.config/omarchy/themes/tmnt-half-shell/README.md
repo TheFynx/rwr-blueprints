@@ -23,7 +23,9 @@ chain per file.
 ## Icons
 
 The bar menu draws a turtle shell (`assets/menu.svg`). The icon theme is the
-stock `Adwaita`, so app icons stay neutral. The lock design is `Tmnt.qml`.
+stock `Adwaita`, so app icons stay neutral. The lock design is `Tmnt.qml`. Its
+icon row adds a pizza slice, a manhole cover and an ooze drip
+(`assets/pizza.svg`, `assets/manhole.svg`, `assets/ooze.svg`).
 
 ## Regenerating
 
