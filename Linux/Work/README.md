@@ -88,13 +88,15 @@ laptop's RTX PRO 1000 Blackwell. It is opt-in: a plain `rwr all` run installs
 neither the packages nor the build.
 
 The tree installs `cuda`, `cmake`, `ninja`, `python`, `ffmpeg`, and `curl`,
-then runs `basalt-build.sh`. The script pins the reviewed commit
+then runs `basalt-build.sh`. The CUDA and build packages install before the
+AUR stage, so `llama.cpp-cuda-git` has `nvcc`, `cmake`, and `ninja`. The script
+pins the reviewed commit
 `1ceae23cc41ac90475613335baf92593897d442e`. It builds the `qwen4exp` and
 `inkling2` architectures, creates the Python venv, and installs the runtime
 requirements plus `huggingface_hub` and `gguf`. It runs under `nice` with four
-threads left for the desktop and stops on battery. The build uses `python`
-from `PATH`. Set `BASALT_PYTHON=python3.12` if the default Python cannot
-install the pinned requirements.
+threads left for the desktop and warns on battery. The build prefers
+`python3.12` or `python3.13` and falls back to `python`. Set `BASALT_PYTHON`
+to override it if the pinned requirements do not install.
 
 Models are not downloaded by the profile. `basalt-model` handles a download,
 a GGUF or checkpoint conversion, an inspection, and checksums:
@@ -135,8 +137,9 @@ basalt-stop
 Enable it at login with `systemctl --user enable basalt.service` if you want
 that.
 
-`basalt.service` is a systemd user unit with a hard budget: 60 GiB high,
-70 GiB maximum, no swap, 75 percent CPU, idle I/O, and `OOMPolicy=stop`.
+`basalt.service` is a systemd user unit with a hard budget. It sets 60 GiB
+high, 70 GiB maximum, no swap, and 75 percent CPU. I/O weight is low, and
+`OOMPolicy=stop`.
 `ram-reserve-mib` is 16 GiB. `basalt-serve` refuses to start on battery or
 with less than 24 GiB available, and checks for another CUDA process. The
 config starts lazy and unloads after 15 minutes idle, so the model costs no
@@ -160,8 +163,8 @@ before starting Basalt if VRAM is short. The service caps memory but not
 memory bandwidth, so heavy prefill can still make the desktop lag. Keep
 `max-context` at 32768 unless the machine stays responsive.
 
-The build needs the NVIDIA driver R580 or newer, compute capability 12.0, and
-the CUDA host compiler that the Arch `cuda` package pairs with. The script
+The build expects the NVIDIA driver R580 or newer and builds for sm_120. It
+warns if `nvidia-smi` does not report compute capability 12.0. The script
 reads `/etc/profile.d/cuda.sh` and passes `NVCC_CCBIN` only when it is set.
 
 If the engine logs that page-locking stopped short, raise the user's memlock

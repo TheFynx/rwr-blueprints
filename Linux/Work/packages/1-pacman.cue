@@ -91,6 +91,23 @@
 			],
 			"package_manager": "pacman"
 		},
+		// Basalt's CUDA toolkit and build tools. These must install before the
+		// AUR stage: 2-aur.cue builds llama.cpp-cuda-git, which needs nvcc,
+		// cmake and ninja. A file named 3-basalt.cue would run after that AUR
+		// build and leave it without its tools.
+		{
+			"action": "install",
+			"profiles": ["ai"],
+			"names": [
+				"cuda",
+				"cmake",
+				"ninja",
+				"python",
+				"ffmpeg",
+				"curl"
+			],
+			"package_manager": "pacman"
+		},
 		{
 			"action": "install",
 			"profiles": ["workspace"],

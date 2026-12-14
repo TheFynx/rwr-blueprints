@@ -8,7 +8,15 @@ PREFIX="${BASALT_PREFIX:-$HOME/git/public/basalt}"
 PIN="1ceae23cc41ac90475613335baf92593897d442e"
 MODELS="${BASALT_MODELS:-qwen4exp;inkling2}"
 REPO="https://github.com/jesdga95/basalt.git"
-PYTHON="${BASALT_PYTHON:-python}"
+PYTHON="${BASALT_PYTHON:-}"
+if [ -z "$PYTHON" ]; then
+	for candidate in python3.12 python3.13 python3; do
+		if command -v "$candidate" >/dev/null 2>&1; then
+			PYTHON="$candidate"
+			break
+		fi
+	done
+fi
 NPROC="$(nproc)"
 JOBS="${BASALT_JOBS:-$(( NPROC > 4 ? NPROC - 4 : 1 ))}"
 
@@ -26,14 +34,16 @@ run_quiet() {
 for cmd in git cmake ninja nvidia-smi; do
 	command -v "$cmd" >/dev/null 2>&1 || die "missing $cmd; run rwr all --profile ai"
 done
+[ -n "$PYTHON" ] || die "missing python; run rwr all --profile ai"
 command -v "$PYTHON" >/dev/null 2>&1 || die "missing $PYTHON; run rwr all --profile ai"
 [ -x /opt/cuda/bin/nvcc ] || command -v nvcc >/dev/null 2>&1 || die "missing nvcc; install cuda"
 
-gpu="$(nvidia-smi --query-gpu=name,driver_version,compute_cap,memory.total --format=csv,noheader | head -1)"
+gpu="$(nvidia-smi --query-gpu=name,driver_version,compute_cap,memory.total --format=csv,noheader 2>/dev/null | head -1)"
+[ -n "$gpu" ] || die "nvidia-smi returned nothing; is the NVIDIA driver installed?"
 say "GPU: $gpu"
 case "$gpu" in
 	*12.0*) ;;
-	*) die "compute capability 12.0 is not reported; Basalt needs sm_120" ;;
+	*) say "compute capability 12.0 not reported; building for sm_120 anyway" ;;
 esac
 
 driver="${gpu#*, }"
@@ -53,7 +63,7 @@ for p in /sys/class/power_supply/*/online; do
 	[ -r "$p" ] || continue
 	[ "$(cat "$p")" = 1 ] && ac=1
 done
-[ "$ac" = 1 ] || die "not on AC power; plug in before building"
+[ "$ac" = 1 ] || say "not on AC power; the build will be slower"
 
 if command -v powerprofilesctl >/dev/null 2>&1; then
 	say "power profile: $(powerprofilesctl get 2>/dev/null || echo unknown)"
@@ -65,7 +75,7 @@ fi
 if [ ! -d "$PREFIX/.git" ]; then
 	say "cloning $REPO into $PREFIX"
 	mkdir -p "$(dirname "$PREFIX")"
-	git clone "$REPO" "$PREFIX"
+	git clone "$REPO" "$PREFIX" || die "clone failed; check network access to github.com"
 fi
 if [ -n "$(git -C "$PREFIX" status --porcelain --untracked-files=no)" ]; then
 	die "$PREFIX has local changes; commit or clean them first"
@@ -75,6 +85,8 @@ if [ "$(git -C "$PREFIX" rev-parse HEAD)" != "$PIN" ]; then
 	git -C "$PREFIX" fetch --quiet origin "$PIN" 2>/dev/null || git -C "$PREFIX" fetch --quiet origin
 	git -C "$PREFIX" checkout --quiet --detach "$PIN"
 fi
+
+mkdir -p "$PREFIX/models"
 
 if [ -r /etc/profile.d/cuda.sh ]; then
 	# shellcheck disable=SC1091
@@ -96,11 +108,12 @@ fi
 say "configuring $MODELS with $JOBS build threads"
 run_quiet cmake -S "$PREFIX" -B "$PREFIX/build" -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_CUDA_ARCHITECTURES=120 \
 	"-DBASALT_MODELS=$MODELS" \
 	"${cuda_args[@]}"
 
 say "building"
-run_quiet cmake --build "$PREFIX/build" -j "$JOBS"
+run_quiet cmake --build "$PREFIX/build" -j "$JOBS" || die "build failed; check the output above"
 
 [ -x "$PREFIX/bin/basalt" ] || die "build did not produce bin/basalt"
 
@@ -110,6 +123,6 @@ if [ ! -x "$PREFIX/.venv/bin/python" ]; then
 fi
 say "installing Python requirements"
 run_quiet "$PREFIX/.venv/bin/pip" install --quiet --upgrade pip
-run_quiet "$PREFIX/.venv/bin/pip" install --quiet -r "$PREFIX/requirements.txt" huggingface_hub gguf
+run_quiet "$PREFIX/.venv/bin/pip" install --quiet -r "$PREFIX/requirements.txt" huggingface_hub gguf || die "pip install failed; set BASALT_PYTHON to a Python 3.12 or 3.13 interpreter and rerun"
 
 say "ready: $PREFIX/bin/basalt"
