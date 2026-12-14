@@ -427,27 +427,27 @@ Panel {
                         width: parent.width
                         spacing: Style.space(10)
 
-                        // ── Column A: Lynis + Systemd (left, bottom aligned with Column B) ──
-                        Column {
+                        // ── Column A: Lynis + Systemd (left) ──
+                        ColumnLayout {
                             id: leftCol
                             Layout.preferredWidth: Math.round(parent.width * 0.52)
-                            Layout.preferredHeight: rightCol.implicitHeight
-                            Layout.alignment: Qt.AlignTop
+                            Layout.fillHeight: true
                             spacing: Style.space(10)
 BorderSurface {
                             id: lynisCard
-                            width: parent.width
-                            height: Math.max(180, rightCol.implicitHeight - rkhCol.implicitHeight - Style.space(10))
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            implicitHeight: lynisCol.implicitHeight + Style.space(16)
                             radius: Style.cornerRadius
                             color: "transparent"
                             borderSpec: Border.controlSpec("normal", Qt.darker(root.barForeground,1.6), Commons.Color.accent)
-                            Column {
+                            ColumnLayout {
                                 id: lynisCol
-                                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                                anchors.fill: parent
                                 anchors.margins: Style.space(8)
                                 spacing: Style.space(8)
                                 RowLayout {
-                                    width: parent.width
+                                    Layout.fillWidth: true
                                     Text { textFormat: Text.PlainText; text: "󰕥"; color: (root.toolData("lynis") && root.toolData("lynis").warnings.length>0) ? root.barUrgent : Commons.Color.accent; font.family: root.barFontFamily; font.pixelSize: Style.font.title }
                                     Column {
                                         Layout.fillWidth: true
@@ -458,14 +458,15 @@ BorderSurface {
                                     SmallGauge { score: root.toolData("lynis") ? root.toolData("lynis").score : 0; maxScore:25; size: 48 }
                                     PanelActionButton { iconText: root.showLynis ? "\uf106" : "\uf107"; onClicked: root.showLynis = !root.showLynis }
                                 }
-                                Column {
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
                                     visible: root.showLynis
-                                    width: parent.width
                                     spacing: Style.space(6)
-                                    Text { visible: root.toolData("lynis") && !root.toolData("lynis").installed; width: parent.width; textFormat: Text.PlainText; text: "Lynis not installed — sudo pacman -S lynis && sudo lynis audit system"; color: root.barUrgent; font.family: root.barFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.Wrap }
+                                    Text { visible: root.toolData("lynis") && !root.toolData("lynis").installed; Layout.fillWidth: true; textFormat: Text.PlainText; text: "Lynis not installed — sudo pacman -S lynis && sudo lynis audit system"; color: root.barUrgent; font.family: root.barFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.Wrap }
                                     BorderSurface {
                                         visible: root.toolData("lynis") && root.toolData("lynis").readable===false
-                                        width: parent.width
+                                        Layout.fillWidth: true
                                         implicitHeight: fixPermCol.implicitHeight + Style.space(10)
                                         color: Style.hoverFillFor(root.barUrgent, root.barUrgent)
                                         borderSpec: Border.controlSpec("normal", root.barUrgent, root.barUrgent)
@@ -481,16 +482,17 @@ BorderSurface {
                                     }
                                     // Always show a helpful scan button — even when hardeningIndex is 0 or logs missing
                                     RowLayout {
-                                        width: parent.width
+                                        Layout.fillWidth: true
                                         visible: root.showLynis
                                         Button { text: "Run Lynis audit"; fontSize: Style.font.caption; onClicked: if(root.bar) root.bar.run("omarchy-launch-floating-terminal-with-presentation " + Util.shellQuote("sudo lynis audit system --quick; echo '--- Done, press Enter'; read")) }
                                         Item { Layout.fillWidth: true }
                                         PanelActionButton { iconText: "\uf021"; tooltipText: "Rescan"; onClicked: root.refresh() }
                                     }
-                                    Text { visible: root.toolData("lynis") && root.toolData("lynis").installed && root.toolData("lynis").warnings.length===0 && root.toolData("lynis").suggestions.length===0; width: parent.width; textFormat: Text.PlainText; text: root.toolData("lynis") && root.toolData("lynis").hardeningIndex>=80 ? "No warnings — system hardened. Hardening index " + root.toolData("lynis").hardeningIndex + "/100." : "No warnings parsed. Hardening " + (root.toolData("lynis") ? root.toolData("lynis").hardeningIndex : 0) + "/100 — run an audit to refresh."; color: Qt.darker(root.barForeground,1.4); font.family: root.barFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.Wrap }
+                                    Text { visible: root.toolData("lynis") && root.toolData("lynis").installed && root.toolData("lynis").warnings.length===0 && root.toolData("lynis").suggestions.length===0; Layout.fillWidth: true; textFormat: Text.PlainText; text: root.toolData("lynis") && root.toolData("lynis").hardeningIndex>=80 ? "No warnings — system hardened. Hardening index " + root.toolData("lynis").hardeningIndex + "/100." : "No warnings parsed. Hardening " + (root.toolData("lynis") ? root.toolData("lynis").hardeningIndex : 0) + "/100 — run an audit to refresh."; color: Qt.darker(root.barForeground,1.4); font.family: root.barFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.Wrap }
                                     Flickable {
-                                        width: parent.width
-                                        height: Math.max(140, lynisCard.height - 110)
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        Layout.minimumHeight: 120
                                         clip: true
                                         contentWidth: width
                                         contentHeight: lynisBody.implicitHeight
@@ -563,22 +565,21 @@ BorderSurface {
                         }
 
 
-                            // ── Systemd Services (exposure) — height = RKHunter ──
+                            // ── Systemd Services (exposure) — sizes to its own content ──
                             BorderSurface {
                                 id: systemdCard
-                                width: parent.width
-                                implicitHeight: systemdCol.implicitHeight + Style.space(14)
-                                height: rkhCol.implicitHeight
+                                Layout.fillWidth: true
+                                implicitHeight: systemdCol.implicitHeight + Style.space(16)
                                 radius: Style.cornerRadius
                                 color: "transparent"
                                 borderSpec: Border.controlSpec("normal", Qt.darker(root.barForeground,1.6), Commons.Color.accent)
-                                Column {
+                                ColumnLayout {
                                     id: systemdCol
-                                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                                    anchors.fill: parent
                                     anchors.margins: Style.space(8)
                                     spacing: Style.space(6)
                                     RowLayout {
-                                        width: parent.width
+                                        Layout.fillWidth: true
                                         Text { textFormat: Text.PlainText; text: "󰖟"; color: (root.toolData("systemd") && root.toolData("systemd").avgExposure >= 6 ? root.barUrgent : Commons.Color.accent); font.family: root.barFontFamily; font.pixelSize: Style.font.title }
                                         Column {
                                             Layout.fillWidth: true
@@ -588,19 +589,19 @@ BorderSurface {
                                         SmallGauge { score: root.toolData("systemd") ? root.toolData("systemd").score : 0; maxScore: 25; size: 48 }
                                         PanelActionButton { iconText: root.showSystemd ? "\uf106" : "\uf107"; onClicked: root.showSystemd = !root.showSystemd }
                                     }
-                                    Column {
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
                                         visible: root.showSystemd
-                                        width: parent.width
                                         spacing: Style.space(4)
                                         RowLayout {
-                                            width: parent.width
+                                            Layout.fillWidth: true
                                             Button { text: "Analyze"; fontSize: Style.font.caption; onClicked: if(root.bar) root.bar.run("omarchy-launch-floating-terminal-with-presentation " + Util.shellQuote("systemd-analyze security --no-pager | head -n 80; echo '--- Full: systemd-analyze security --json=short | jq'; read")) }
                                             Item { Layout.fillWidth: true }
                                             Text { visible: root.toolData("systemd") && !root.toolData("systemd").installed; textFormat: Text.PlainText; text: "no systemd"; color: root.barUrgent; font.family: root.barFontFamily; font.pixelSize: Style.font.caption }
                                         }
                                         Flickable {
-                                            width: parent.width
-                                            height: Math.min(180, Math.max(80, systemdBody.implicitHeight))
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: Math.min(280, Math.max(96, systemdBody.implicitHeight))
                                             clip: true
                                             contentWidth: width
                                             contentHeight: systemdBody.implicitHeight
@@ -630,7 +631,6 @@ BorderSurface {
                             }
                         }
 
-                        // ── Column B: 3 mini panels stacked ──
                         // ── Column B: 3 mini panels stacked ──
                         Column {
                             id: rightCol

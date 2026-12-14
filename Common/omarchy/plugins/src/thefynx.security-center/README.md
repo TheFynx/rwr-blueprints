@@ -3,7 +3,7 @@
 Unified security posture dashboard for [Omarchy](https://omarchy.org) Quattro — one bar icon, one panel, five scanners + CVE ticker.
 
 - **Global indice 0–100** `SecGauge` (`indice` / `65%`): UFW 25 + ClamAV 25 + Lynis 25 + RKHunter 25 (systemd shown as second indice, not counted in global)
-- **Two-column layout** — `Lynis` large left (`Hardening 70/100`, `warnings`/`suggestions` scrollable, `Open` details + `Google`/`CIS Docs` + `Ignore`), `Systemd` below it (avg exposure, `exposure/predicate` list, `SmallGauge`, height = `RKHunter`), `ClamAV` / `Firewall` / `RKHunter` stacked right (48px gauges, `View rules` scrollable, `Run check` less verbose)
+- **Two-column layout** — `Lynis` large left (`Hardening 70/100`, `warnings`/`suggestions` scrollable, `Open` details + `Google`/`CIS Docs` + `Ignore`), `Systemd` below it (avg exposure, `exposure/predicate` list, `SmallGauge`, sized to its own content), `ClamAV` / `Firewall` / `RKHunter` stacked right (48px gauges, `View rules` scrollable, `Run check` less verbose). Both columns are `ColumnLayout`s. A card never borrows another card's height, so a long list stays inside its box.
 - **CVE ticker** — `cvefeed.io/rssfeed/latest.xml` marquee (hover to pause, Linux filter `󰚊`), details collapsed by default
 - **Exceptions** per finding → `~/.config/omarchy/security-center/exceptions.json` (user-writable, never committed)
 
