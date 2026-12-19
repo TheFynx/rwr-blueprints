@@ -40,7 +40,6 @@
 				"libxkbcommon",
 				"mpv",
 				"gimp",
-				"steam",
 				"docker",
 				"docker-compose",
 				"docker-buildx",

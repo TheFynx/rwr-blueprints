@@ -9,17 +9,21 @@ base. No forks of content that lives once already.
 
 - Packages, kept minimal. The approved work stack from the email. Some names
   differ because upstream moved:
-  - The email names `opencode`. That AUR package is gone. The maintained
-    name is `opencode-bin` (opencode's core team keeps it current, and it
-    provides `opencode`).
+  - The email names `opencode`. Use Omarchy's `opencode` package (v2.x).
+    The AUR `opencode-bin` package is stale at 1.x and is not used.
+  - `brave-origin-bin`, `visual-studio-code-bin` and `crush-bin` (Charm's
+    terminal coding agent) are in Omarchy's repo now, so they install through
+    pacman rather than AUR. `crush-bin` was added by decision and is not in
+    the email.
   - `llama.cpp` exists in neither the official repos nor as a plain AUR
     package. Only `-git` variants exist. This machine is NVIDIA, so the
     pick is `llama.cpp-cuda-git` plus `ollama-cuda`. Both stay off until a
     run names `--profile ai`.
-  - `crush-bin` (Charm's terminal coding agent) was added by decision. It is
-    not in the email, and its AUR package is kept current by Charm.
-- AUR is allowed but minimal: `brave-origin-bin`, `visual-studio-code-bin`,
-  `opencode-bin`, `crush-bin`, plus the `ai`-gated one.
+- AUR is limited to `spotify-soloist-bin`, `tfenv` and the `ai`-gated
+  `llama.cpp-cuda-git`. The Soloist recipe downloads Spotify's official
+  headless-player tarball from Spotify's CDN. `tfenv` is the Terraform version
+  manager. The llama.cpp recipe stays pinned to the reviewed `-git` family
+  described below.
 - Local AI only, no hosted keys. Ollama runs locally. The aur-sleuth audit
   backend points at `http://localhost:11434/v1` with model
   `flint-1.1:40B-a2b-q4_K_M`, one job at a time, audit failures non-fatal.
@@ -286,7 +290,7 @@ entirely. That is a Docker feature, not a firewall hole you asked rwr for.
 
 ## Crush (terminal coding agent)
 
-Installed as `crush-bin` (AUR, Charm's own maintainer). Local-first and
+Installed as `crush-bin` from Omarchy's repo. Local-first and
 keyless against a running ollama. No crush config is required for the
 default path: crush auto-discovers local ollama models on
 `localhost:11434`. Sessions start fresh per working directory. Run `crush -C`
@@ -347,6 +351,25 @@ add is a manual choice for a personal machine:
 | crush ollama-cloud provider | `~/.config/crush/crush.json`, field `api_key: "$OLLAMA_API_KEY"` | The config references the env var. Rotate the key at ollama.com and update the env var. The config file never changes |
 | aur-sleuth (provisioned by this tree) | `~/.config/aur-sleuth.conf` | Deliberately the local backend. The `OPENAI_API_KEY = ollama` line is a placeholder, because the local server checks no key. Touch this file only to move the audit backend somewhere else, including removing a hosted key by restoring the placeholder |
 | ollama models cache (informational) | `~/.ollama/models` | Size grows with models. Nothing secret lives here |
+
+## Spotify / Soloist
+
+Omarchy's built-in librespot receiver cannot get audio keys on this account
+(Spotify's eSDK v1 phase-out). The tree installs `spotify-soloist-bin` and the
+user-level `soloist.service` unit, and configures TheFynx Spotify with
+`builtInReceiver: "Off"` so local playback goes through Spotify Soloist.
+
+The API key and one Connect pairing are personal and stay manual:
+
+```bash
+# Generate a key at https://developer.spotify.com/dashboard/soloist first.
+soloist setup-api-key
+soloist --device-name "TheFynx Spotify" --pair   # choose it in Spotify on your phone
+systemctl --user enable --now soloist.service
+```
+
+Re-running the blueprint refreshes the unit and enables the service once a
+key exists. Then pick **TheFynx Spotify** in TheFynx Spotify's Devices view.
 
 ## Running
 

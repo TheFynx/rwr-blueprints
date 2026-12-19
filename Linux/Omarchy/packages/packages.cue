@@ -1,13 +1,37 @@
-// Same workstation package set as the general Arch tree - verified clean on
-// Omarchy 4.0.2 (the distro-native variants like mise-bin/tldr satisfy the
-// conflicting names; see Linux/Arch/packages for the split).
+// Personal Omarchy workstation packages. Omarchy's repo has grown: brave-origin-bin,
+// visual-studio-code-bin, claude-code, opencode, crush-bin, mise-bin and tldr
+// come from pacman instead of AUR. The old Arch AUR list is not imported here.
+// Removed AUR entries from the former personal set are gone.
 {
 	"packages": [
 		{
 			"import": "../../Arch/packages/1-pacman.cue"
 		},
 		{
-			"import": "../../Arch/packages/2-aur.cue"
+			"import": "../../../Common/packages/arch/base-aur.cue"
+		},
+		{
+			"import": "../../../Common/packages/arch/gaming.cue",
+			"profiles": ["gaming"]
+		},
+		{
+			"action": "install",
+			"names": [
+				"brave-origin-bin",
+				"visual-studio-code-bin",
+				"claude-code",
+				"crush-bin",
+				"mise-bin",
+				"tldr"
+			],
+			"package_manager": "pacman"
+		},
+		{
+			"action": "install",
+			"names": [
+				"uno-calculator-bin"
+			],
+			"package_manager": "yay"
 		}
 	]
 }

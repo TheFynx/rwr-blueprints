@@ -22,6 +22,10 @@
 			"profiles": ["radeon", "nvidia"]
 		},
 		{
+			"import": "../../../Common/packages/arch/gaming.cue",
+			"profiles": ["gaming"]
+		},
+		{
 			"action": "install",
 			"names": [
 				"github-cli",
@@ -31,6 +35,8 @@
 				"gnome-disk-utility",
 				"tailscale",
 				"dagger",
+				"nvm",
+				"opencode",
 				"ttf-dejavu",
 				"ttf-liberation",
 				"noto-fonts",

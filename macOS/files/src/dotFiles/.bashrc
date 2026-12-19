@@ -23,26 +23,11 @@ for file in ~/.{path,aliases,functions,extra,exports}; do
   [[ -r "${file}" ]] && [[ -f "${file}" ]] && source "${file}"
 done
 
-# Function to update the PS1 prompt
-function _update_ps1() {
-  # shellcheck disable=SC2046
-  PS1="$(powerline-go \
-    -error $? \
-    -git-mode fancy \
-    -modules "time,cwd,node,venv,git,jobs,gcp,docker,kube" \
-    -shorten-gke-names \
-    -modules-right "exit" \
-    -newline \
-    -cwd-max-depth 3 \
-    -theme gruvbox \
-    -jobs $(jobs -p | wc -l))"
-}
-
 export PROMPT_COMMAND="history -a; history -n"
 
-# Update the PS1 prompt if powerline-go is available and not in a Linux terminal
-if [ "$TERM" != "linux" ] && [ "$(command -v powerline-go)" ]; then
-  PROMPT_COMMAND="_update_ps1; $PROMPT_COMMAND"
+# Starship prompt
+if [ "$TERM" != "linux" ] && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
 fi
 
 export GOPRIVATE="github.com/phc-health/*,github.com/phc-eng/*"

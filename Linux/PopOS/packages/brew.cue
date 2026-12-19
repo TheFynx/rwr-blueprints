@@ -4,7 +4,7 @@
 			"action": "install",
 			"names": [
 				"lazygit",
-				"powerline-go",
+				"starship",
 				"nodenv",
 				"neovim",
 				"awscli",

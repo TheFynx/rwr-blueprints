@@ -95,7 +95,6 @@
 				"copy_repo_contents.fish",
 				"dclean.fish",
 				"digga.fish",
-				"dmm.fish",
 				"fs.fish",
 				"git-check.fish",
 				"isup.fish",

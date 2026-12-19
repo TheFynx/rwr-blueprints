@@ -14,14 +14,11 @@
 				"mesa-utils",
 				"lib32-mesa",
 				"lib32-glibc",
-				"gameconqueror",
 				"xdotool",
 				"yad",
 				"xorg-xwininfo",
 				"webkit2gtk-4.1",
 				"handbrake",
-				"mise",
-				"tealdeer",
 				"virtualbox-guest-utils"
 			],
 			"package_manager": "pacman"

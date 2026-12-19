@@ -8,7 +8,7 @@
 //      PAM-backed password, fingerprint, face, or FIDO2 field does. blankMs
 //      blanks the display AFTER the lock is up. No lid or sleep-key handling
 //      here: those stay on distro defaults.
-//   3. Default browser is brave-origin, not brave-bin.
+//   3. Default browser is brave-origin.
 // RWR reconciles only these declared settings.
 configurations: [{
     name: "desktop"
@@ -34,7 +34,7 @@ configurations: [{
         {
             id: "omarchy.workspaces"
             enabled: true
-            widget: {visible: true, section: "left", after: "omarchy.menu"}
+            widget: {visible: true, section: "left", after: "levi.menu"}
         },
         {
             id: "io.github.sirjul1337.lock-explorer"
@@ -68,7 +68,7 @@ configurations: [{
             enabled: true
         },
         {
-            id: "omaplug"
+            id: "io.github.fross100.omaplug"
             source: {git: "https://github.com/fross100/omaplug.git"}
             enabled: true
         },
@@ -81,17 +81,6 @@ configurations: [{
             // no network calls of its own.
             id: "crmne.hyprmoncfg"
             source: {git: "https://github.com/crmne/omarchy-hyprmoncfg.git"}
-            enabled: true
-        },
-        {
-            // Spotify client for the shell. It is inert until first use runs
-            // its setup, which builds/pins its own librespot backend (an
-            // attested GitHub release, else a locked cargo build) and stores
-            // the Spotify refresh token in the login keyring. Reviewed
-            // 2026-12-06: it contacts Spotify hosts only. Needs a Premium
-            // account; the first click guides the rest.
-            id: "quickshell.spotify"
-            source: {git: "https://github.com/stappmus/Omarchy-Spotify.git"}
             enabled: true
         },
         {
@@ -118,8 +107,8 @@ configurations: [{
 }, {
     tool: "omarchy"
     // Shared themes: the same declaration the Omarchy tree imports. It
-    // activates midgar-mako, installs the levi.menu widget and the theme
-    // hooks, and disables the stock omarchy.menu.
+    // activates midgar-mako, enables levi.menu as the menu provider, installs
+    // the theme picker and hooks, and disables the stock menu and picker.
     import: "../../../Common/omarchy/themes/configuration.cue"
 }, {
     tool: "omarchy"

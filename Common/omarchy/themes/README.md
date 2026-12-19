@@ -13,7 +13,7 @@ Three CUE files, each imported by the tree that needs that section:
 |---|---|---|
 | `files.cue` | `directories` | Copies `src/home` into `~` (themes, lock designs, icon themes, font). Also copies `src/minecraft/backgrounds` into each of the three Minecraft theme directories. |
 | `packages.cue` | `packages` | Installs the Qt theming tools, ImageMagick and Pillow for the icon and wallpaper scripts, and the `go` and `vulkan-icd-loader` packages the tooling needs. |
-| `configuration.cue` | `configurations` | Enables the `levi.menu` bar clone from `src/levi.menu` and our `thefynx.theme-manager` picker, activates the `midgar-mako` theme, and registers the theme hooks. |
+| `configuration.cue` | `configurations` | Enables `levi.menu` as the menu clone and `thefynx.theme-manager` as the picker, disables the stock menu and picker, activates `eighties-action`, and registers the theme hooks. |
 
 Sources in `files.cue` are written as `../../../Common/...`. That works because
 rwr resolves them against the importing tree's `files/` directory, not this one.
@@ -53,9 +53,11 @@ them into the 3840x2160 exports the themes ship.
 
 ## Theme picker plugin
 
-`src/thefynx.theme-manager/` is our fork of `mtolhuys/omarchy-theme-manager`
-0.10.7 (upstream commit `b27ec27`), vendored here until it gets its own
-repository. `FORK.md` inside it records what we changed:
+`thefynx.theme-manager` is our fork of `mtolhuys/omarchy-theme-manager` 0.10.7
+(upstream commit `b27ec27`). It lives in the
+[thefynx/omarchy-plugins](https://github.com/TheFynx/omarchy-plugins) repository
+under `plugins/thefynx.theme-manager/`. `FORK.md` inside it records what we
+changed:
 
 - The Omarchy 4.6 background summon (`SUPER+CTRL+SPACE`, `SUPER+CTRL+W`, the
   Background menu) now starts Omarchy's own wallpaper switcher instead of
@@ -67,9 +69,8 @@ repository. `FORK.md` inside it records what we changed:
 - `palette-from-wallpaper.py` and `apply-palette.sh` do the work; both run from
   the plugin folder.
 
-`files.cue` installs the plugin into `~/.config/omarchy/plugins/` and
-`configuration.cue` enables it while the upstream plugin and the first-party
-picker stay off, so one keybind has one picker.
+`configuration.cue` installs the plugin from `omarchy-plugins`. It keeps the
+upstream plugin and the first-party picker off, so one keybind has one picker.
 
 ## Palette integration
 

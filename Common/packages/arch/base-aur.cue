@@ -1,19 +1,18 @@
-// The AUR base every Arch-family machine installs. ntfs-3g is not here: it
-// lives in the official repositories, so base-pacman carries it.
+// The shared AUR base for Arch-family machines. Packages that are now in
+// Omarchy's repo (brave-origin-bin, visual-studio-code-bin, claude-code,
+// crush-bin) are installed through pacman on Omarchy trees. nvm comes from
+// extra. gosec-bin avoids the AUR source-build issues seen with gosec;
+// protontricks and the gaming tools live behind --profile gaming.
 {
 	"packages": [
 		{
 			"action": "install",
 			"names": [
-				"powerline-go-bin",
 				"goreleaser-bin",
-				"dasel-bin",
-				"visual-studio-code-bin",
-				"brave-bin",
-				"nodenv",
+				"gosec-bin",
 				"ttf-unifont",
-				"funzzy",
-				"topgrade"
+				"topgrade",
+				"spotify-soloist-bin"
 			],
 			"package_manager": "yay"
 		}

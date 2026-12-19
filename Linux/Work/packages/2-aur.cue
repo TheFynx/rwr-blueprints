@@ -1,26 +1,18 @@
-// Work AUR packages, kept to the minimum the approval email names. Full
-// provenance and PKGBUILD evaluation table: README.md ("AUR provenance").
-// All five were read end-to-end on 2026-12-01: pinned sha256 sources, no
-// pipe-to-shell, no unexpected hooks, active maintenance.
+// Work AUR packages, kept to the minimum still outside Omarchy's repo.
+// brave-origin-bin, visual-studio-code-bin, opencode (v2) and crush-bin moved
+// to the Omarchy repo and are installed as pacman packages in 1-pacman.cue.
+// Reviewed 2026-12-18: spotify-soloist-bin pulls the official Spotify CDN tarball;
+// tfenv is the AUR Terraform version manager.
 {
 	"packages": [
 		{
 			"action": "install",
 			"names": [
-				// Official: Brave's own release account. Release zips from
-				// brave/brave-browser with pinned checksums. Not brave-bin,
-				// per the email.
-				"brave-origin-bin",
-				// Community, canonical: maintained by dcelasun since Dec 2017,
-				// .deb pulled from Microsoft's update server, pinned sha256s.
-				"visual-studio-code-bin",
-				// Official (upstream CI): thdxr holds the entry; the recipe is
-				// anomalyco's generated template over their release assets.
-				// The email's `opencode` name was renamed upstream.
-				"opencode-bin",
-				// Official: GoReleaser-generated, Charm staff maintainers
-				// (@charm.sh). Release tarballs with pinned sha256s.
-				"crush-bin"
+				// Official Spotify Soloist build from Spotify's CDN. Requires a
+				// personal Soloist API key and one Connect pairing before it
+				// plays locally. See README.md.
+				"spotify-soloist-bin",
+				"tfenv"
 			],
 			"package_manager": "yay"
 		},

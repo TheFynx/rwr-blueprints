@@ -12,8 +12,7 @@
 				"graphviz",
 				"libressl",
 				"p7zip",
-				"parallel",
-				"powerline-go"
+				"parallel"
 			],
 			"package_manager": "brew"
 		},

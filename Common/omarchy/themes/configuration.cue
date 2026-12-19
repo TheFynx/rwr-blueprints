@@ -1,29 +1,29 @@
 // Configuration asset paths are relative to this declaration, including imports.
+// The plugin forks live in the sibling omarchy-plugins checkout.
 configurations: [{
  name: "shared-themes"
  tool: "omarchy"
  action: "set"
  plugins: [{
-  // Stock menu and stock picker. Our clone of the menu and our fork of the
-  // picker are kept in the tree but stay off: Omarchy routes menu and
-  // background summons to the first-party ids, and replacing them is what
-  // broke SUPER+SPACE and SUPER+CTRL+SPACE on this machine.
+  // The stock menu stays off. Our fork declares clonedFrom omarchy.menu, so
+  // Omarchy routes all menu summons and routes to it.
   id: "omarchy.menu"
+  enabled: false
+ }, {
+  id: "levi.menu"
+  source: {path: "{{ .User.home }}/git/thefynx/omarchy-plugins/plugins/levi.menu"}
   enabled: true
+  widget: {visible: true, section: "left", index: 0}
  }, {
   // The stock picker stays off: our fork is the picker, and two pickers on one
   // keybind is what sent clicks to the wrong one.
   id: "omarchy.image-picker"
   enabled: false
  }, {
-  id: "levi.menu"
-  source: {path: "src/levi.menu"}
-  enabled: false
- }, {
   // Our fork is the picker. It answers the image-picker summons because it
   // declares that clone, and it carries the 4.6 background-summon fix.
   id: "thefynx.theme-manager"
-  source: {path: "src/thefynx.theme-manager"}
+  source: {path: "{{ .User.home }}/git/thefynx/omarchy-plugins/plugins/thefynx.theme-manager"}
   enabled: true
  }, {
   id: "io.github.mtolhuys.theme-manager"

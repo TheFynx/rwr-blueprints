@@ -42,14 +42,25 @@
 			"package_manager": "pacman"
 		},
 		// Approved work stack from the email. ripgrep backs opencode.
+		// Omarchy's repo now supplies brave-origin-bin, visual-studio-code-bin,
+		// opencode (v2) and crush-bin, so these come from pacman, not AUR.
 		{
 			"action": "install",
 			"names": [
 				"k9s",
 				"docker",
 				"docker-compose",
-				"docker-buildx",
-				"ripgrep"
+				"docker-buildx"
+			],
+			"package_manager": "pacman"
+		},
+		{
+			"action": "install",
+			"names": [
+				"brave-origin-bin",
+				"visual-studio-code-bin",
+				"opencode",
+				"crush-bin"
 			],
 			"package_manager": "pacman"
 		},

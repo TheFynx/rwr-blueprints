@@ -89,19 +89,28 @@
 				"copy_repo_contents.fish",
 				"dclean.fish",
 				"digga.fish",
-				"dmm.fish",
 				"fs.fish",
 				"git-check.fish",
 				"isup.fish",
 				"ls.fish",
-				"man.fish",
+				"man.fish"
+			],
+			"source": "../../../Common/fish/functions/",
+			"target": "{{ .User.home }}/.config/fish/functions/"
+		},
+		{
+			// Steam/Wine helpers ride the opt-in gaming profile.
+			"action": "copy",
+			"names": [
 				"_steamapps.fish",
+				"dmm.fish",
 				"steamid.fish",
 				"winedpi.fish",
 				"winerun.fish"
 			],
 			"source": "../../../Common/fish/functions/",
-			"target": "{{ .User.home }}/.config/fish/functions/"
+			"target": "{{ .User.home }}/.config/fish/functions/",
+			"profiles": ["gaming"]
 		},
 		{
 			// Crush providers (local AI over Tailscale MagicDNS, plus Ollama

@@ -13,7 +13,8 @@ rwr-blueprints/
 ├── Common/                # shared everywhere: dotfiles, fish, ssh, git, users,
 │   │                      # per-family package bases (packages/arch, packages/debian),
 │   │                      # shared app configs (files/src/.config) + scripts
-│   └── omarchy/themes/    # shared desktop themes, wallpapers, fonts and hooks
+│   ├── omarchy/themes/    # shared desktop themes, wallpapers, fonts and hooks
+│   └── omarchy/plugins/   # wiring for the plugins in the omarchy-plugins repo
 ├── Linux/
 │   ├── Arch/              # general Arch family (PrismLinux Desktop matches here)
 │   ├── Animation/         # explicit Omarchy NVIDIA animation workstation
@@ -120,7 +121,8 @@ rwr all --profile desktop,radeon,data-drives,ai --init-file <repo>
 | `desktop`    | workstation packages (graphics base, desktop apps)         |
 | `radeon`     | AMD GPU stack: vulkan-radeon, radeontop, amdgpu_top        |
 | `nvidia`     | NVIDIA GPU stack: nvidia-dkms, nvidia-utils                |
-| `ai`         | local AI tools. Brew ollama and gemini-cli on macOS, with the ollama service and the qwen3.8:27b-mlx pull. ollama-rocm on Arch. Crush's client config in `Common/crush/crushrc`: the home AI server over Tailscale MagicDNS, and Ollama Cloud via `$OLLAMA_API_KEY`. The `crush-bin` AUR package. On Work it also builds the Basalt CUDA server and its model tooling |
+| `ai`         | local AI tools. Brew ollama and gemini-cli on macOS, with the ollama service and the qwen3.8:27b-mlx pull. ollama-rocm on Arch. Crush's client config in `Common/crush/crushrc`: the home AI server over Tailscale MagicDNS, and Ollama Cloud via `$OLLAMA_API_KEY`. The `crush-bin` package (Omarchy repo on Omarchy, AUR on plain Arch). On Work it also builds the Basalt CUDA server and its model tooling |
+| `gaming`     | steam, protontricks, protonup-qt-bin, pince-git, and gameconqueror on the Arch and Omarchy trees. Opt-in. Work has no gaming stack |
 | `data-drives`| /drives/{home,games,storage} fstab mounts + home symlinks  |
 | `cosmic`     | COSMIC desktop config deployment (Cinnamon machine: skip)  |
 | `laptop`     | power management (tlp, powertop). Also the Omarchy Framework sleep fixes: logind sleep-key plus clamshell-lid suspend ignores (`30-debug-and-lid.conf`), and shell.json idle and blank convergence |
@@ -221,7 +223,22 @@ Midgar includes no screensaver. Every apply runs `retire-midgar-screensaver.sh`,
 which removes a leftover launcher, a `levi.idle` clone, a branding hook, or
 a theme copy, and otherwise changes nothing.
 
-The shared appearance configuration activates Midgar Mako. The
+Custom Omarchy plugins live in the sibling
+[omarchy-plugins](https://github.com/TheFynx/omarchy-plugins) repository.
+`Common/git/git.cue` clones it to `~/git/thefynx/omarchy-plugins`, and the shared
+Omarchy configuration installs its plugin folders into
+`~/.config/omarchy/plugins/`.
+
+The shared theme configuration enables `levi.menu` as a clone of
+`omarchy.menu` and disables the stock menu. `thefynx.theme-manager` replaces
+the stock image picker. `thefynx.security-center` and TheFynx Spotify install
+from the shared plugin configuration. Spotify uses `builtInReceiver: "Off"`:
+the trees install `spotify-soloist-bin` and a `soloist.service` user unit so
+local playback goes through Spotify Soloist instead of librespot. The Soloist
+API key and one-time Connect pairing remain manual. See the Work README for
+the commands.
+
+The shared appearance configuration activates Eighties Action. The
 desktop selects Brave, Ghostty, and VS Code as default browser, terminal,
 and editor. It installs and configures Exposé, Workspace Switcher, and Lock
 Screen Explorer while retaining Omarchy's stock workspace and idle plugins.

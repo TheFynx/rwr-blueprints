@@ -110,15 +110,6 @@ if status is-interactive
     # vscode shell integration
     test "$TERM_PROGRAM" = vscode; and . (code --locate-shell-integration-path fish)
 
-    # ---- prompt: pick ONE ----
-    # starship init fish | source
-    #
-    # or keep powerline-go:
-    # function fish_prompt
-    #     powerline-go -error $status -shell bare -git-mode fancy \
-    #         -modules "venv,ssh,cwd,perms,git,jobs,exit,root,aws,docker,node,time" \
-    #         -newline -cwd-max-depth 3 -theme gruvbox
-    # end
 
 end
 

@@ -11,11 +11,11 @@ Nested documentation that matters:
 | File | Covers |
 |---|---|
 | `Common/omarchy/themes/README.md` | Theme payload, palette integration, hooks, lock designs |
-| `Common/omarchy/plugins/README.md` | Vendored shell plugins |
+| `Common/omarchy/plugins/README.md` | How shared shell plugins are installed from `omarchy-plugins` |
 | `Common/credentials/README.md` | GPG restore and backup flow |
 | `Linux/Animation/README.md` | Animation workstation, NVIDIA and Unreal requirements |
 | `Linux/Work/README.md` | Office laptop, fleet guards, runtime identity |
-| `Common/omarchy/themes/src/thefynx.theme-manager/FORK.md` | What the vendored theme picker fork changed |
+| `../omarchy-plugins/README.md` | Plugin sources, checks, and fork notes |
 
 ## Commands
 
@@ -63,20 +63,20 @@ SETUP_DRY=1 ./setup.sh   # print the rwr command instead of running it
 
 `setup.sh` refuses to provision root's home and re-execs as the sudo-invoking user. It installs rwr when missing, collects `RWR_*` variables, and runs the chosen tree with `--config-name`. Preset environment variables win over its prompts.
 
-### Theme manager (vendored fork)
+### Omarchy plugins (separate repo)
 
-Run these from `Common/omarchy/themes/src/thefynx.theme-manager`:
+The plugin sources live in `~/git/thefynx/omarchy-plugins`. The shared
+Omarchy configuration points at `plugins/<id>` in that checkout. Run plugin
+checks from the plugin repo:
 
 ```bash
-node --test tests/*.test.js
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p '*_test.py'
-npm run quality
+cd ~/git/thefynx/omarchy-plugins
+./scripts/check.sh
 ```
 
-- `npm run quality` chains the JS tests, Python tests, `eslint`, `shellcheck`, `qmllint`, a Prettier check, and `omarchy plugin validate .`.
+- The theme manager's `npm run quality` chains its JS tests, Python tests, `eslint`, `shellcheck`, `qmllint`, a Prettier check, and `omarchy plugin validate .`.
 - `package.json` declares no dependencies. `eslint`, `prettier`, `shellcheck`, `shfmt`, `qmllint`, and the `omarchy` CLI must already be on `PATH`. Node 22 or newer is required.
-- Known pre-existing failure: `node --test tests/*.test.js` reports 167 passing and 1 failing. `tests/plugin-contract.test.js` asserts the upstream id `io.github.mtolhuys.theme-manager`, but the fork's `manifest.json` uses `thefynx.theme-manager`. Do not chase this unless the task targets that test.
-- `omarchy plugin validate .` passes. The fork documents `omarchy restart shell` as the manual check after QML edits.
+- `omarchy plugin validate .` passes for every plugin. The theme manager documents `omarchy restart shell` as the manual check after QML edits.
 
 ### Documentation
 
@@ -152,7 +152,7 @@ Only Omarchy, Animation, and Work have an `ssh_keys` module, and they run it fir
 - `users/users.cue`, `git/git.cue`
 - `credentials/gpg.cue`
 - `tools/fynx.cue`, `tools/red-pen.cue`
-- `omarchy/themes/`, `omarchy/plugins/`
+- `omarchy/themes/`, `omarchy/plugins/` (plugin sources live in the sibling `omarchy-plugins` checkout), shared `scripts/soloist.*`
 - `crush/crushrc`, `fish/`, `linux-dotfiles/`, `ssh/`
 
 A tree pulls a section in with an `import` entry inside that section:
@@ -188,7 +188,7 @@ These are the biggest source of broken changes.
 
 1. For a section imported from `Common/`, `source` resolves from the importing tree's section directory. It does not resolve from the Common file that declares it. `Common` modules therefore write sources as `../../../Common/...`. The comments at the top of `Common/files/dotfiles.cue` and the shared `Common/scripts/*.cue` files say this explicitly. Do not "fix" these paths to `./`.
 2. For a tree's own CUE file, `source` is relative to that file's directory. `Linux/Omarchy/files/omarchy.cue` uses `./omarchy-src/`.
-3. For `configuration` entries, plugin and hook `source` paths resolve relative to the declaring CUE file. `Common/omarchy/themes/configuration.cue` uses `src/thefynx.theme-manager`, and that stays valid when the file is imported.
+3. For `configuration` entries, plugin and hook `source` paths resolve relative to the declaring CUE file unless they are absolute. `Common/omarchy/themes/configuration.cue` and `Common/omarchy/plugins/configuration.cue` render `{{ .User.home }}/git/thefynx/omarchy-plugins/plugins/<id>` to an absolute path, so they stay valid when imported.
 4. Template and copy `target` paths are absolute, almost always under `{{ .User.home }}`.
 
 When a source path looks wrong, verify it against the importing tree file, not the shared module.
@@ -242,9 +242,9 @@ An explicitly selected Omarchy build for an NVIDIA animation workstation. It doe
 
 The office Lenovo. It is deliberately self-contained in some places. Package sets, dotfiles, fish config, and the Omarchy payload are copied into the tree rather than imported from `Common`. The personal base carries gaming, media, VPN, and personal identity content that must not reach the work machine.
 
-It carries fleet guards (`luks-audit.sh`, `ssh-passphrase-guard.sh`, `ufw-hardening.sh`, `git-identity-guard.sh`) and excludes credentials entirely. The `ai` profile gates Ollama, llama.cpp, and the Basalt build from source.
-
 The work Git identity is the machine identity. `RWR_WORKGITNAME` and `RWR_WORKGITEMAIL` are required, and `RWR_WORKGITKEY` is optional. `git-identity-guard.sh` stops the run when the required pair is missing. Validation passes without them.
+
+It carries fleet guards (`luks-audit.sh`, `ssh-passphrase-guard.sh`, `ufw-hardening.sh`, `git-identity-guard.sh`) and excludes credentials entirely. The `ai` profile gates Ollama, llama.cpp, and the Basalt build from source.
 
 ### Linux/Debian and Linux/Ubuntu
 
