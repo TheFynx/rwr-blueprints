@@ -76,12 +76,13 @@ base. No forks of content that lives once already.
 
 ## Profiles
 
-Both profiles are opt-in. A plain `rwr all` run applies neither.
+The `ai` profile is opt-in. A plain `rwr all` run does not apply it.
 
 | Profile | What it gates |
 |---|---|
 | `ai` | `ollama-cuda` (pacman), `llama.cpp-cuda-git` (AUR), and Basalt built from source. Opt-in: a plain `rwr all` run installs none of them. crush auto-discovers a local ollama when one is running |
-| `workspace` | `cifs-utils` (pacman) plus the shared workspace scripts. The Unraid share mounts over SMB through Tailscale at `/mnt/dropbox` as a systemd automount, and `~/workspace` links to its `workspace` folder. Off the tailnet the mount stays on demand, and the link is not created until the share answers. Set `UNRAID_HOST` and `UNRAID_SHARE` in the environment. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and `workspace`. Neither value is stored in this repo |
+
+Work does not mount the personal Unraid workspace share.
 
 ## Basalt (ai profile)
 

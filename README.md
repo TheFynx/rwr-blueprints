@@ -143,9 +143,8 @@ this repo. `UNRAID_MOUNT` and `UNRAID_WORKSPACE` default to `/mnt/dropbox` and
 `workspace`. The share is SMB Public, hence `guest`. A secured share takes
 `credentials=/etc/samba/credentials` in place of `guest`.
 
-`Linux/Arch`, `Linux/Omarchy` and `Linux/Work` all import the shared workspace
-scripts, and Arch and Work also gate `cifs-utils` on the profile. The office
-laptop therefore names `workspace` exactly as the desktop does. Work's other
+`Linux/Arch` and `Linux/Omarchy` import the shared workspace scripts and gate
+`cifs-utils` on the profile. Work does not use the Unraid workspace. Work's only
 profile is `ai`, which gates `ollama-cuda`, `llama.cpp-cuda-git`, and the
 Basalt server built from source. See `Linux/Work/README.md` for the build,
 model conversion, and resource limits.

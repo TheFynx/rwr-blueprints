@@ -113,13 +113,5 @@
 			],
 			"package_manager": "pacman"
 		},
-		{
-			"action": "install",
-			"profiles": ["workspace"],
-			"names": [
-				"cifs-utils"
-			],
-			"package_manager": "pacman"
-		}
 	]
 }

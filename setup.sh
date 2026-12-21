@@ -138,7 +138,7 @@ case "$shape" in
 
         # Work runs do not otherwise collect profiles. Basalt and the other AI
         # tools stay behind --profile ai.
-        answer "profiles (comma list: ai, workspace; Enter for none) [] " ""
+        answer "profiles (comma list: ai; Enter for none) [] " ""
         PROFILES="$ANSWER"
         ;;
     *)

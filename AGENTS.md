@@ -216,7 +216,7 @@ rwr renders Go template text over the raw CUE file before CUE parses it. Consequ
 | `arch` | `ai`, `data-drives`, `desktop`, `laptop`, `nvidia`, `printer`, `radeon`, `workspace` |
 | `omarchy` | same set, resolved through the Omarchy tree and its imports |
 | `animation` | `ai` |
-| `work` | `ai`, `workspace` |
+| `work` | `ai` |
 
 - `data-drives` hardcodes one workstation's disk UUIDs. Never enable it on a different machine.
 - `workspace` needs `UNRAID_HOST` and `UNRAID_SHARE` in the environment. Neither value is stored here.
