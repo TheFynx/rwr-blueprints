@@ -2,7 +2,9 @@
 
 Our custom and forked Omarchy shell plugins live in the
 [thefynx/omarchy-plugins](https://github.com/TheFynx/omarchy-plugins) repository.
-`Common/git/git.cue` clones it to `~/git/thefynx/omarchy-plugins`. Omarchy,
+`Common/scripts/omarchy-plugins.sh` clones it to
+`~/git/thefynx/omarchy-plugins` with the system `git`. The repository is
+SHA-256, and rwr's git processor cannot clone that format. Omarchy,
 Animation, and Work all reach `configuration.cue`, so one checkout and one
 install serve those trees.
 

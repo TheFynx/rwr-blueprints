@@ -15,14 +15,10 @@
 			"path": "{{ .User.home }}/git/thefynx/rwr-blueprints",
 			"private": false,
 			"url": "https://github.com/TheFynx/rwr-blueprints.git"
-		},
-		{
-			"action": "clone",
-			"name": "omarchy-plugins",
-			"path": "{{ .User.home }}/git/thefynx/omarchy-plugins",
-			"private": false,
-			"url": "https://github.com/TheFynx/omarchy-plugins.git"
 		}
+		// omarchy-plugins is not here: it is a SHA-256 repository and rwr's git
+		// client (go-git v5) cannot clone it. The Omarchy-desktop trees clone it
+		// with the system git through Common/scripts/omarchy-plugins.sh instead.
 		// nvim/AstroNvim moved out of here: the unpinned rolling clone broke too
 		// often. The Arch-family trees pin it to a template commit via
 		// Common/scripts/nvim.sh instead.

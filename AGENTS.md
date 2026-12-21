@@ -148,7 +148,7 @@ Only Omarchy, Animation, and Work have an `ssh_keys` module, and they run it fir
 
 - `files/dotfiles.cue`, `files/app-configs.cue`
 - `packages/arch/`, `packages/debian/`
-- `scripts/`: data drives, workspace, printer, no-dictation, Omarchy dock, pinned nvim
+- `scripts/`: data drives, workspace, printer, no-dictation, Omarchy dock, pinned nvim, the `omarchy-plugins` checkout (a script because rwr's git processor cannot clone a SHA-256 repository)
 - `users/users.cue`, `git/git.cue`
 - `credentials/gpg.cue`
 - `tools/fynx.cue`, `tools/red-pen.cue`

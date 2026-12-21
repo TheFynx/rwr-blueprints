@@ -1,6 +1,6 @@
 // Plugin wiring shared by every Omarchy tree that imports it. The plugin
 // sources live in the sibling omarchy-plugins checkout, cloned by
-// Common/git/git.cue before configuration runs.
+// Common/scripts/omarchy-plugins.sh before configuration runs.
 configurations: [{
  name: "shared-plugins"
  tool: "omarchy"

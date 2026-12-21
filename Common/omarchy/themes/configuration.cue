@@ -26,8 +26,12 @@ configurations: [{
   source: {path: "{{ .User.home }}/git/thefynx/omarchy-plugins/plugins/thefynx.theme-manager"}
   enabled: true
  }, {
+  // The upstream picker is gone, not merely off. An "enabled: false" entry
+  // with no source fails the whole Omarchy run on a machine that never had
+  // it: rwr reports the plugin unavailable before it installs anything.
+  // "absent" is a no-op there and removes an rwr-installed copy elsewhere.
   id: "io.github.mtolhuys.theme-manager"
-  enabled: false
+  state: "absent"
  }]
  theme: {name: "eighties-action", active: true}
  hooks: [

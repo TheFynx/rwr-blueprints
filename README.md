@@ -228,9 +228,11 @@ a theme copy, and otherwise changes nothing.
 
 Custom Omarchy plugins live in the sibling
 [omarchy-plugins](https://github.com/TheFynx/omarchy-plugins) repository.
-`Common/git/git.cue` clones it to `~/git/thefynx/omarchy-plugins`, and the shared
-Omarchy configuration installs its plugin folders into
-`~/.config/omarchy/plugins/`.
+`Common/scripts/omarchy-plugins.sh` clones it to
+`~/git/thefynx/omarchy-plugins`, and the shared Omarchy configuration installs
+its plugin folders into `~/.config/omarchy/plugins/`. The clone is a script
+because the repository is SHA-256. rwr's git processor uses go-git v5, which
+cannot clone a SHA-256 repository, so the system `git` does it instead.
 
 The shared theme configuration enables `levi.menu` as a clone of
 `omarchy.menu` and disables the stock menu. `thefynx.theme-manager` replaces
