@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Install and configure aurbocop (aurbo) on Arch-family machines.
 #
+# Legacy aurguard and aur-sleuth cleanup runs first through
+# cleanup-legacy-aur.sh in the scripts blueprint.
+#
 # Modes:
-#   build     clone/fetch the checkout, clean legacy aur-sleuth files, build
-#             the binary, and write the user config when absent
-#   --system  clean legacy aurguard pieces, install the system hooks and
-#             timer, and write the system config when absent
+#   build     clone/fetch the checkout, build the binary, and write the user
+#             config when absent
+#   --system  install the system hooks and timer
 #   finalize  route yay through aurbo-makepkg and enable user notifications
 set -euo pipefail
 
@@ -15,21 +17,6 @@ mode="${1:-build}"
 if [[ $mode == build || $mode == finalize ]]; then
 	project="$HOME/git/thefynx/aurbocop"
 	bin_dir="$HOME/.local/bin"
-
-	# Drop the old aur-sleuth wrapper and user files.
-	rm -rf "$HOME/git/aur-sleuth"
-	rm -f "$HOME/.local/bin/aur-sleuth" "$HOME/.local/bin/makepkg-with-sleuthing" \
-		"$HOME/.config/aur-sleuth.conf"
-
-	# Drop old aurguard user units when present.
-	if command -v systemctl >/dev/null 2>&1; then
-		while read -r unit _; do
-			[[ -n $unit ]] || continue
-			systemctl --user disable --now "$unit" >/dev/null 2>&1 || true
-		done < <(systemctl --user list-unit-files 'aurguard*' --no-legend 2>/dev/null || true)
-		systemctl --user daemon-reload >/dev/null 2>&1 || true
-	fi
-	rm -f "$HOME/.config/systemd/user/aurguard"*
 fi
 
 if [[ $mode == build ]]; then
@@ -64,8 +51,8 @@ if [[ $mode == build ]]; then
 	echo "aurbocop: built $bin_dir/aurbocop"
 
 	if [[ ! -f "$HOME/.config/aurbocop/config.toml" && ! -f "$HOME/.config/aurbocop/config.json" ]]; then
-		"$bin_dir/aurbocop" setup --yes --on-warning ask --new-package-days 7 --warn-threshold 2 \
-			--notify-level review
+		"$bin_dir/aurbocop" setup --yes --model-review off --on-warning ask --new-package-days 7 \
+			--warn-threshold 2 --notify-level review
 	fi
 elif [[ $mode == system ]]; then
 	user="${SUDO_USER:-}"
@@ -82,30 +69,9 @@ elif [[ $mode == system ]]; then
 		exit 1
 	fi
 
-	# Remove the old aurguard package and its pacman repository block.
-	if pacman -Qq aurguard >/dev/null 2>&1; then
-		pacman -Rns --noconfirm aurguard || true
-	fi
-	if grep -q '^\[aurguard\]' /etc/pacman.conf; then
-		tmp=$(mktemp)
-		awk '
-			/^\[aurguard\]$/ { skip = 1; next }
-			skip && /^\[/ { skip = 0 }
-			skip { next }
-			{ print }
-		' /etc/pacman.conf >"$tmp"
-		install -m 0644 "$tmp" /etc/pacman.conf
-		rm -f "$tmp"
-		echo "aurbocop: removed legacy [aurguard] repo"
-	fi
-	if command -v pacman-key >/dev/null 2>&1 &&
-		pacman-key --list-keys B3FAACFC12BC59A4AD81EDCD3748D960BF3FBA87 >/dev/null 2>&1; then
-		pacman-key --delete B3FAACFC12BC59A4AD81EDCD3748D960BF3FBA87 >/dev/null 2>&1 || true
-	fi
-
-	# install-system.sh starts the first audit synchronously; cap that wait so
+	# install-system.sh runs the first audit synchronously; cap that wait so
 	# provisioning is not held up by a full scan, then let it continue in the
-	# background.
+	# background. The audit runs as the operator and reads their user config.
 	export AURBO_BIN_DIR="$bin_dir"
 	set +e
 	timeout 15 bash "$project/contrib/install-system.sh"
@@ -125,14 +91,10 @@ elif [[ $mode == system ]]; then
 		systemctl reset-failed aurbocop-scan.service >/dev/null 2>&1 || true
 		systemctl start --no-block aurbocop-scan.service >/dev/null 2>&1 || true
 	fi
-	if [[ ! -f /etc/aurbocop/config.toml ]]; then
-		/usr/bin/aurbocop setup --yes --config /etc/aurbocop/config.toml --on-warning ask \
-			--new-package-days 7 --warn-threshold 2 --notify-level review
-	fi
 	echo "aurbocop: system gate and daily audit installed"
 elif [[ $mode == finalize ]]; then
 	if command -v yay >/dev/null 2>&1; then
-		if yay --makepkg aurbo-makepkg --save >/dev/null 2>&1; then
+		if yay -Y --makepkg aurbo-makepkg --save >/dev/null 2>&1; then
 			echo "aurbocop: yay now uses aurbo-makepkg"
 		else
 			echo "aurbocop: could not configure yay makepkg wrapper" >&2

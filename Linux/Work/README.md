@@ -28,9 +28,9 @@ base. No forks of content that lives once already.
   review is off by default. Nothing here configures a hosted API. Ollama Cloud
   stays a manual step for personal machines only.
 - AUR safety uses aurbocop (`aurbo`), shared with every Arch-family tree. The
-  build pass installs the local checkout, the pacman gate and daily audit are
-  system-wide, and yay is routed through `aurbo-makepkg`. This replaces the old
-  aurguard and aur-sleuth setup.
+  legacy aurguard and aur-sleuth pieces are cleaned first. The build pass
+  installs the local checkout, the pacman gate and daily audit are system-wide,
+  and yay is routed through `aurbo-makepkg`.
 - No work identity in the repo. The work git identity is passed at run time
   as `RWR_*` variables. Nothing to leak. Nothing to rotate in git.
 - Updates stay boring on purpose. There is no approved-software list: Fleet
@@ -344,7 +344,7 @@ add is a manual choice for a personal machine:
 | ollama (local service) | Server keypair `/usr/share/ollama/.ollama/id_ed25519(.pub)`. Interactive user copy at `~/.ollama/id_ed25519(.pub)` | The local server takes no API key. For ollama cloud models through localhost, run `ollama signin` and restart `ollama.service`. On 401 errors: the running daemon's key in `/usr/share/ollama/.ollama/` is the one linked to the account, not the `~/.ollama` copy from your shell |
 | Direct cloud clients (crush ollama-cloud, curl) | env var `OLLAMA_API_KEY`. fish: `set -Ux OLLAMA_API_KEY ...`. bash: `~/.exports` or per-session export | Create or rotate at `ollama.com/settings/keys`, then update the env var. Verify with `echo $OLLAMA_API_KEY` |
 | crush ollama-cloud provider | `~/.config/crush/crush.json`, field `api_key: "$OLLAMA_API_KEY"` | The config references the env var. Rotate the key at ollama.com and update the env var. The config file never changes |
-| aurbocop (provisioned by this tree) | `~/.config/aurbocop/config.toml` and `/etc/aurbocop/config.toml` | No API key by default. Model review is off. The system gate and daily audit use the system config |
+| aurbocop (provisioned by this tree) | `~/.config/aurbocop/config.toml` | No API key by default. Model review is off. The daily audit runs as the operator and reads the user config |
 | ollama models cache (informational) | `~/.ollama/models` | Size grows with models. Nothing secret lives here |
 
 ## Spotify / Soloist

@@ -362,7 +362,8 @@ items are kept. Migration deletes no vault data and no imported keys.
 - AUR safety. Every Arch-family tree installs `aurbocop` (`aurbo`) from
   `Common/scripts/aurbocop-setup.sh`. It builds the local checkout, installs
   the pacman gate and daily audit, routes yay through `aurbo-makepkg`, and
-  enables user notifications. This replaces aurguard and aur-sleuth on Work.
+  enables user notifications. `Common/scripts/cleanup-legacy-aur.sh` removes
+  old aurguard and aur-sleuth pieces first. This replaces them on Work.
 
 ### Personal CLI
 
