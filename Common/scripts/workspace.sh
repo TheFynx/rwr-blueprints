@@ -8,8 +8,16 @@
 set -euo pipefail
 
 TARGET_USER="${SUDO_USER:-levi}"
-HOST="${UNRAID_HOST:?set UNRAID_HOST to the server's Tailscale address}"
-SHARE="${UNRAID_SHARE:?set UNRAID_SHARE to the share name}"
+if [[ -z ${UNRAID_HOST:-} ]]; then
+	echo "set UNRAID_HOST to the server Tailscale address" >&2
+	exit 1
+fi
+if [[ -z ${UNRAID_SHARE:-} ]]; then
+	echo "set UNRAID_SHARE to the share name" >&2
+	exit 1
+fi
+HOST="$UNRAID_HOST"
+SHARE="$UNRAID_SHARE"
 MNT="${UNRAID_MOUNT:-/mnt/dropbox}"
 SUBDIR="${UNRAID_WORKSPACE:-workspace}"
 U=$(id -u "$TARGET_USER")

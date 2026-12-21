@@ -63,7 +63,7 @@ base. No forks of content that lives once already.
   `personal-vault` credentials flow. The clones of `FynxLabs/rwr` and the
   blueprint repo as git blueprints. The `TheFynx/cli` (`fynx`) build.
   Also: `DOCKER_CONTENT_TRUST=0`, and the `no_passphrase` personal-GitHub
-  SSH key.
+  SSH key. The shared `omarchy-plugins` checkout is the one git clone kept.
 - No GPU driver packages. Omarchy owns its own GPU stack. rwr only adds the
   AI runtime variants under `ai`, at the application level, with no kernel
   modules.
@@ -422,6 +422,7 @@ runs stop at `scripts/git-identity-guard.sh`. Dry runs stop at the strict
 template render. That is the intended behavior: the repo holds no work
 identity.
 
-The `git` processor is absent from this tree's init order on purpose. No
-personal repos get cloned. The blueprint repo itself is fetched by
-`--init-file`.
+The `git` processor clones only the shared `TheFynx/omarchy-plugins`
+checkout, which the theme and plugin configuration needs. It does not clone
+the personal `rwr` or `rwr-blueprints` repos. The blueprint repo itself is
+fetched by `--init-file`.

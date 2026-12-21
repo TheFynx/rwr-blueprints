@@ -50,10 +50,6 @@ if [[ $mode == build ]]; then
 	ln -sfn aurbocop "$bin_dir/aurbo"
 	echo "aurbocop: built $bin_dir/aurbocop"
 
-	if [[ ! -f "$HOME/.config/aurbocop/config.toml" && ! -f "$HOME/.config/aurbocop/config.json" ]]; then
-		"$bin_dir/aurbocop" setup --yes --model-review off --on-warning ask --new-package-days 7 \
-			--warn-threshold 2 --notify-level review
-	fi
 elif [[ $mode == system ]]; then
 	user="${SUDO_USER:-}"
 	if [[ -z $user || $user == root ]]; then
@@ -93,6 +89,10 @@ elif [[ $mode == system ]]; then
 	fi
 	echo "aurbocop: system gate and daily audit installed"
 elif [[ $mode == finalize ]]; then
+	if [[ ! -f "$HOME/.config/aurbocop/config.toml" && ! -f "$HOME/.config/aurbocop/config.json" ]]; then
+		"$bin_dir/aurbocop" setup --yes --model-review off --on-warning ask --new-package-days 7 \
+			--warn-threshold 2 --notify-level review
+	fi
 	if command -v yay >/dev/null 2>&1; then
 		if yay -Y --makepkg aurbo-makepkg --save >/dev/null 2>&1; then
 			echo "aurbocop: yay now uses aurbo-makepkg"
