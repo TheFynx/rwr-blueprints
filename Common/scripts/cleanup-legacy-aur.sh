@@ -44,6 +44,9 @@ fi
 rm -rf "$HOME/git/aur-sleuth" 2>/dev/null || true
 rm -f "$HOME/.local/bin/aur-sleuth" "$HOME/.local/bin/makepkg-with-sleuthing" \
 	"$HOME/.config/aur-sleuth.conf" 2>/dev/null || true
+# Old blueprint install placed aurbocop in ~/.local/bin; the package build now
+# installs to /usr/bin. Drop the stale copy so it cannot shadow the new one.
+rm -f "$HOME/.local/bin/aurbocop" "$HOME/.local/bin/aurbo" 2>/dev/null || true
 
 # aurguard's per-user timers.
 if command -v systemctl >/dev/null 2>&1; then

@@ -363,7 +363,8 @@ items are kept. Migration deletes no vault data and no imported keys.
   `Common/scripts/aurbocop-setup.sh`. It builds the local checkout, installs
   the pacman gate and daily audit, routes yay through `aurbo-makepkg`, and
   enables user notifications. `Common/scripts/cleanup-legacy-aur.sh` removes
-  old aurguard and aur-sleuth pieces first. This replaces them on Work.
+  old aurguard and aur-sleuth pieces first. Work adds a two-stage Claude
+  Sonnet model review through the local `claude` command.
 
 ### Personal CLI
 

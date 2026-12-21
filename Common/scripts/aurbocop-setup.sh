@@ -5,9 +5,8 @@
 # cleanup-legacy-aur.sh in the scripts blueprint.
 #
 # Modes:
-#   build     clone/fetch the checkout, build the binary, and write the user
-#             config when absent
-#   --system  install the system hooks and timer
+#   build     clone/fetch the checkout and build ./aurbocop in the checkout
+#   --system  install the binary, pacman hooks, and daily audit timer
 #   finalize  route yay through aurbo-makepkg and enable user notifications
 set -euo pipefail
 
@@ -16,7 +15,6 @@ mode="${1:-build}"
 
 if [[ $mode == build || $mode == finalize ]]; then
 	project="$HOME/git/thefynx/aurbocop"
-	bin_dir="$HOME/.local/bin"
 fi
 
 if [[ $mode == build ]]; then
@@ -45,11 +43,8 @@ if [[ $mode == build ]]; then
 		exit 1
 	fi
 
-	mkdir -p "$bin_dir"
-	(cd "$project" && "$go_bin" build -o "$bin_dir/aurbocop" ./cmd/aurbocop)
-	ln -sfn aurbocop "$bin_dir/aurbo"
-	echo "aurbocop: built $bin_dir/aurbocop"
-
+	(cd "$project" && "$go_bin" build -o "$project/aurbocop" ./cmd/aurbocop)
+	echo "aurbocop: built $project/aurbocop"
 elif [[ $mode == system ]]; then
 	user="${SUDO_USER:-}"
 	if [[ -z $user || $user == root ]]; then
@@ -58,17 +53,16 @@ elif [[ $mode == system ]]; then
 	fi
 	target_home=$(getent passwd "$user" | cut -d: -f6)
 	project="$target_home/git/thefynx/aurbocop"
-	bin_dir="$target_home/.local/bin"
 
-	if [[ ! -x "$bin_dir/aurbocop" || ! -f "$project/contrib/install-system.sh" ]]; then
+	if [[ ! -x "$project/aurbocop" || ! -f "$project/contrib/install-system.sh" ]]; then
 		echo "aurbocop: built binary or checkout missing for $target_home; run the build pass first" >&2
 		exit 1
 	fi
 
-	# install-system.sh runs the first audit synchronously; cap that wait so
-	# provisioning is not held up by a full scan, then let it continue in the
-	# background. The audit runs as the operator and reads their user config.
-	export AURBO_BIN_DIR="$bin_dir"
+	# install-system.sh installs the binary built in the checkout and starts
+	# the first audit synchronously; cap that wait so provisioning is not held
+	# up by a full scan, then let it continue in the background. The audit runs
+	# as the operator and reads their user config.
 	set +e
 	timeout 15 bash "$project/contrib/install-system.sh"
 	rc=$?
@@ -89,9 +83,25 @@ elif [[ $mode == system ]]; then
 	fi
 	echo "aurbocop: system gate and daily audit installed"
 elif [[ $mode == finalize ]]; then
-	if [[ ! -f "$HOME/.config/aurbocop/config.toml" && ! -f "$HOME/.config/aurbocop/config.json" ]]; then
-		"$bin_dir/aurbocop" setup --yes --model-review off --on-warning ask --new-package-days 7 \
-			--warn-threshold 2 --notify-level review
+	# Fallback config for machines that do not deploy a tree-specific file.
+	# Work deploys its Claude Sonnet config in the files stage.
+	config="$HOME/.config/aurbocop/config.toml"
+	if [[ ! -f "$config" && ! -f "$HOME/.config/aurbocop/config.json" ]]; then
+		install -d -m 0700 "$HOME/.config/aurbocop"
+		cat >"$config" <<'EOF'
+[scan]
+warn_threshold = 2
+new_package_days = 7
+on_warning = "ask"
+
+[notify]
+level = "review"
+enabled = true
+
+[models]
+mode = "off"
+EOF
+		chmod 0600 "$config"
 	fi
 	if command -v yay >/dev/null 2>&1; then
 		if yay -Y --makepkg aurbo-makepkg --save >/dev/null 2>&1; then

@@ -43,7 +43,8 @@
 		},
 		// Approved work stack from the email. ripgrep backs opencode.
 		// Omarchy's repo now supplies brave-origin-bin, visual-studio-code-bin,
-		// opencode (v2) and crush-bin, so these come from pacman, not AUR.
+		// claude-code, opencode (v2) and crush-bin, so these come from pacman,
+		// not AUR.
 		{
 			"action": "install",
 			"names": [
@@ -59,6 +60,7 @@
 			"names": [
 				"brave-origin-bin",
 				"visual-studio-code-bin",
+				"claude-code",
 				"opencode",
 				"crush-bin"
 			],

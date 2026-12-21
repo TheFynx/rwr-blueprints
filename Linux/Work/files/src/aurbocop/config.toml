@@ -1,0 +1,20 @@
+[scan]
+warn_threshold = 2
+new_package_days = 7
+on_warning = "ask"
+
+[notify]
+level = "review"
+enabled = true
+
+[models]
+mode = "two-stage"
+deadline = 180
+
+[models.decision]
+provider = "claude-code"
+model = "sonnet"
+
+[models.eval]
+provider = "claude-code"
+model = "sonnet"

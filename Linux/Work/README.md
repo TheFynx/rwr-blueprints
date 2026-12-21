@@ -11,10 +11,11 @@ base. No forks of content that lives once already.
   differ because upstream moved:
   - The email names `opencode`. Use Omarchy's `opencode` package (v2.x).
     The AUR `opencode-bin` package is stale at 1.x and is not used.
-  - `brave-origin-bin`, `visual-studio-code-bin` and `crush-bin` (Charm's
-    terminal coding agent) are in Omarchy's repo now, so they install through
-    pacman rather than AUR. `crush-bin` was added by decision and is not in
-    the email.
+  - `brave-origin-bin`, `visual-studio-code-bin`, `claude-code` and `crush-bin`
+    (Charm's terminal coding agent) are in Omarchy's repo now, so they install
+    through pacman rather than AUR. `claude-code` provides the local `claude`
+    command for aurbocop; `crush-bin` was added by decision and is not in the
+    email.
   - `llama.cpp` exists in neither the official repos nor as a plain AUR
     package. Only `-git` variants exist. This machine is NVIDIA, so the
     pick is `llama.cpp-cuda-git` plus `ollama-cuda`. Both stay off until a
@@ -24,13 +25,15 @@ base. No forks of content that lives once already.
   headless-player tarball from Spotify's CDN. `tfenv` is the Terraform version
   manager. The llama.cpp recipe stays pinned to the reviewed `-git` family
   described below.
-- Local AI only, no hosted keys. Ollama runs locally. aurbocop's optional model
-  review is off by default. Nothing here configures a hosted API. Ollama Cloud
-  stays a manual step for personal machines only.
+- Local Ollama only; no hosted API keys. aurbocop reviews findings with Claude
+  Sonnet through the local `claude` command (the signed-in Claude Code
+  subscription). Ollama Cloud stays a manual step for personal machines only.
 - AUR safety uses aurbocop (`aurbo`), shared with every Arch-family tree. The
   legacy aurguard and aur-sleuth pieces are cleaned first. The build pass
   installs the local checkout, the pacman gate and daily audit are system-wide,
-  and yay is routed through `aurbo-makepkg`.
+  and yay is routed through `aurbo-makepkg`. Work deploys
+  `~/.config/aurbocop/config.toml` mode 0600 with a two-stage Claude Sonnet
+  review and a 180 second deadline.
 - No work identity in the repo. The work git identity is passed at run time
   as `RWR_*` variables. Nothing to leak. Nothing to rotate in git.
 - Updates stay boring on purpose. There is no approved-software list: Fleet
@@ -344,7 +347,7 @@ add is a manual choice for a personal machine:
 | ollama (local service) | Server keypair `/usr/share/ollama/.ollama/id_ed25519(.pub)`. Interactive user copy at `~/.ollama/id_ed25519(.pub)` | The local server takes no API key. For ollama cloud models through localhost, run `ollama signin` and restart `ollama.service`. On 401 errors: the running daemon's key in `/usr/share/ollama/.ollama/` is the one linked to the account, not the `~/.ollama` copy from your shell |
 | Direct cloud clients (crush ollama-cloud, curl) | env var `OLLAMA_API_KEY`. fish: `set -Ux OLLAMA_API_KEY ...`. bash: `~/.exports` or per-session export | Create or rotate at `ollama.com/settings/keys`, then update the env var. Verify with `echo $OLLAMA_API_KEY` |
 | crush ollama-cloud provider | `~/.config/crush/crush.json`, field `api_key: "$OLLAMA_API_KEY"` | The config references the env var. Rotate the key at ollama.com and update the env var. The config file never changes |
-| aurbocop (provisioned by this tree) | `~/.config/aurbocop/config.toml` | No API key by default. Model review is off. The daily audit runs as the operator and reads the user config |
+| aurbocop (provisioned by this tree) | `~/.config/aurbocop/config.toml` | Two-stage Claude Sonnet review through the local `claude` command. No API key in the config. The daily audit runs as the operator and reads the user config |
 | ollama models cache (informational) | `~/.ollama/models` | Size grows with models. Nothing secret lives here |
 
 ## Spotify / Soloist
