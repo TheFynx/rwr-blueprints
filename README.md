@@ -359,7 +359,8 @@ items are kept. Migration deletes no vault data and no imported keys.
   `yaru-icon-theme` on Arch-family trees. Brave Origin is installed from
   `brave-origin-bin`.
 - AUR safety. Every Arch-family tree installs `aurbocop` (`aurbo`) from
-  `Common/scripts/aurbocop-setup.sh`. It builds the local checkout, installs
+  `Common/scripts/aurbocop-setup.sh`. It fast-forwards a clean checkout to
+  `origin/master`, builds it, installs
   the pacman gate and daily audit, routes yay through `aurbo-makepkg`, and
   enables user notifications. `Common/scripts/cleanup-legacy-aur.sh` removes
   old aurguard and aur-sleuth pieces first. Work adds a two-stage Claude

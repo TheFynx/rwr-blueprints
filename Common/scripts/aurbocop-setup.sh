@@ -26,11 +26,22 @@ if [[ $mode == build ]]; then
 			exit 1
 		fi
 	else
-		# Existing checkouts belong to their user: never mutate them.
-		git -C "$project" fetch --quiet origin 2>/dev/null || true
-		behind=$(git -C "$project" rev-list --count master..origin/master 2>/dev/null || echo 0)
+		# Bring an existing checkout up to origin/master, so the run installs
+		# the current aurbocop and not whatever was last pulled by hand. Only a
+		# fast-forward of a clean master is taken. Local work is left alone and
+		# reported, and the build then uses the local state.
+		if ! git -C "$project" fetch --quiet origin; then
+			echo "aurbocop: fetch failed; building the local state" >&2
+		fi
+		behind=$(git -C "$project" rev-list --count HEAD..origin/master 2>/dev/null || echo 0)
 		if [[ "$behind" != 0 ]]; then
-			echo "aurbocop: checkout is $behind commits behind origin/master - building local state" >&2
+			branch=$(git -C "$project" symbolic-ref --quiet --short HEAD || true)
+			if [[ $branch == master && -z $(git -C "$project" status --porcelain --untracked-files=no) ]] &&
+				git -C "$project" merge --quiet --ff-only origin/master; then
+				echo "aurbocop: updated checkout by $behind commits"
+			else
+				echo "aurbocop: checkout is $behind commits behind origin/master and has local work - building local state" >&2
+			fi
 		fi
 	fi
 
@@ -63,8 +74,14 @@ elif [[ $mode == system ]]; then
 	# the first audit synchronously; cap that wait so provisioning is not held
 	# up by a full scan, then let it continue in the background. The audit runs
 	# as the operator and reads their user config.
+	#
+	# AURBO_BIN_DIR points an older install-system.sh at the checkout build.
+	# A checkout with local work is not updated, so it can lag behind the
+	# current script. The older script looks in ~/.local/bin by default and fails
+	# there, which leaves a stale gate in /usr/bin that blocks every install.
+	# The current script ignores the variable.
 	set +e
-	timeout 15 bash "$project/contrib/install-system.sh"
+	AURBO_BIN_DIR="$project" timeout 15 bash "$project/contrib/install-system.sh"
 	rc=$?
 	set -e
 	if [[ $rc -ne 0 && $rc -ne 124 ]]; then
