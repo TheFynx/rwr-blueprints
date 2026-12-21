@@ -45,34 +45,35 @@ o.bind("CTRL + ALT + DOWN", "Workspace switcher", "omarchy-shell shell toggle io
 o.bind("CTRL + SHIFT + ALT + LEFT", "Move window to previous workspace", shell_quote(workspace_cycle) .. " move-previous")
 o.bind("CTRL + SHIFT + ALT + RIGHT", "Move window to next workspace", shell_quote(workspace_cycle) .. " move-next")
 
--- Replace grouped-window focus with directional tile swaps.
+-- Directional tile placement: with two tiles this reorients the split to the
+-- requested side; with more tiles it swaps with the neighbour in that direction.
+local placement = dofile(os.getenv("HOME") .. "/.config/hypr/corner-placement.lua")
 hl.unbind("SUPER + CTRL + LEFT")
 hl.unbind("SUPER + CTRL + RIGHT")
-o.bind("SUPER + CTRL + LEFT", "Swap window left", hl.dsp.window.swap({ direction = "l" }))
-o.bind("SUPER + CTRL + RIGHT", "Swap window right", hl.dsp.window.swap({ direction = "r" }))
-o.bind("SUPER + CTRL + UP", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
-o.bind("SUPER + CTRL + DOWN", "Swap window down", hl.dsp.window.swap({ direction = "d" }))
+o.bind("SUPER + CTRL + LEFT", "Move window left", function() placement.side("l") end)
+o.bind("SUPER + CTRL + RIGHT", "Move window right", function() placement.side("r") end)
+o.bind("SUPER + CTRL + UP", "Move window up", function() placement.side("u") end)
+o.bind("SUPER + CTRL + DOWN", "Move window down", function() placement.side("d") end)
 
 -- Bind both numpad symbols: works with Num Lock either on or off.
-o.bind("SUPER + CTRL + KP_4", "Swap window left (numpad 4)", hl.dsp.window.swap({ direction = "l" }))
-o.bind("SUPER + CTRL + KP_Left", "Swap window left (numpad 4)", hl.dsp.window.swap({ direction = "l" }))
-o.bind("SUPER + CTRL + KP_6", "Swap window right (numpad 6)", hl.dsp.window.swap({ direction = "r" }))
-o.bind("SUPER + CTRL + KP_Right", "Swap window right (numpad 6)", hl.dsp.window.swap({ direction = "r" }))
-o.bind("SUPER + CTRL + KP_8", "Swap window up (numpad 8)", hl.dsp.window.swap({ direction = "u" }))
-o.bind("SUPER + CTRL + KP_Up", "Swap window up (numpad 8)", hl.dsp.window.swap({ direction = "u" }))
-o.bind("SUPER + CTRL + KP_2", "Swap window down (numpad 2)", hl.dsp.window.swap({ direction = "d" }))
-o.bind("SUPER + CTRL + KP_Down", "Swap window down (numpad 2)", hl.dsp.window.swap({ direction = "d" }))
+o.bind("SUPER + CTRL + KP_4", "Move window left (numpad 4)", function() placement.side("l") end)
+o.bind("SUPER + CTRL + KP_Left", "Move window left (numpad 4)", function() placement.side("l") end)
+o.bind("SUPER + CTRL + KP_6", "Move window right (numpad 6)", function() placement.side("r") end)
+o.bind("SUPER + CTRL + KP_Right", "Move window right (numpad 6)", function() placement.side("r") end)
+o.bind("SUPER + CTRL + KP_8", "Move window up (numpad 8)", function() placement.side("u") end)
+o.bind("SUPER + CTRL + KP_Up", "Move window up (numpad 8)", function() placement.side("u") end)
+o.bind("SUPER + CTRL + KP_2", "Move window down (numpad 2)", function() placement.side("d") end)
+o.bind("SUPER + CTRL + KP_Down", "Move window down (numpad 2)", function() placement.side("d") end)
 
 -- Corner placement retiles the current workspace using dwindle as needed.
-local place_corner = dofile(os.getenv("HOME") .. "/.config/hypr/corner-placement.lua")
-o.bind("SUPER + CTRL + KP_7", "Tile window top left (numpad 7)", function() place_corner("l", "u") end)
-o.bind("SUPER + CTRL + KP_Home", "Tile window top left (numpad 7)", function() place_corner("l", "u") end)
-o.bind("SUPER + CTRL + KP_9", "Tile window top right (numpad 9)", function() place_corner("r", "u") end)
-o.bind("SUPER + CTRL + KP_Prior", "Tile window top right (numpad 9)", function() place_corner("r", "u") end)
-o.bind("SUPER + CTRL + KP_1", "Tile window bottom left (numpad 1)", function() place_corner("l", "d") end)
-o.bind("SUPER + CTRL + KP_End", "Tile window bottom left (numpad 1)", function() place_corner("l", "d") end)
-o.bind("SUPER + CTRL + KP_3", "Tile window bottom right (numpad 3)", function() place_corner("r", "d") end)
-o.bind("SUPER + CTRL + KP_Next", "Tile window bottom right (numpad 3)", function() place_corner("r", "d") end)
+o.bind("SUPER + CTRL + KP_7", "Tile window top left (numpad 7)", function() placement.corner("l", "u") end)
+o.bind("SUPER + CTRL + KP_Home", "Tile window top left (numpad 7)", function() placement.corner("l", "u") end)
+o.bind("SUPER + CTRL + KP_9", "Tile window top right (numpad 9)", function() placement.corner("r", "u") end)
+o.bind("SUPER + CTRL + KP_Prior", "Tile window top right (numpad 9)", function() placement.corner("r", "u") end)
+o.bind("SUPER + CTRL + KP_1", "Tile window bottom left (numpad 1)", function() placement.corner("l", "d") end)
+o.bind("SUPER + CTRL + KP_End", "Tile window bottom left (numpad 1)", function() placement.corner("l", "d") end)
+o.bind("SUPER + CTRL + KP_3", "Tile window bottom right (numpad 3)", function() placement.corner("r", "d") end)
+o.bind("SUPER + CTRL + KP_Next", "Tile window bottom right (numpad 3)", function() placement.corner("r", "d") end)
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.

@@ -67,8 +67,8 @@ omarchy theme set midgar-mako
 A plain copy of this theme directory provides the native visual styling on
 another Omarchy system. The shared theme blueprint
 (`Common/omarchy/themes/packages.cue`) installs what the integration needs,
-including Python, ImageMagick, Pillow, `yaru-icon-theme`, the Qt 5/6 control
-tooling, curl and unzip. Nothing in that list is specific to this theme.
+including Python, ImageMagick, Pillow, the Qt 5/6 control tooling, curl and
+unzip. Nothing in that list is specific to this theme.
 
 ## Validation
 

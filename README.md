@@ -208,9 +208,13 @@ The overlay has no profile gate: selecting Omarchy already chooses it, so
 | `Ctrl+Alt+Left/Right` | Cycle through the Workspace Switcher range |
 | `Ctrl+Alt+Up/Down` | Open Exposé / Workspace Switcher |
 | `Ctrl+Alt+Shift+Left/Right` | Move window to adjacent workspace and follow |
-| `Super+Ctrl+arrows` | Directional tile swap |
-| `Super+Ctrl+numpad 4/6/8/2` | Directional tile swap, either Num Lock state |
+| `Super+Ctrl+arrows` | Move window left, right, up, or down |
+| `Super+Ctrl+numpad 4/6/8/2` | Move window left, right, up, or down, either Num Lock state |
 | `Super+Ctrl+numpad 7/9/1/3` | Tile window in a corner, either Num Lock state |
+
+With two tiled windows, the side keys force a left/right or top/bottom split and
+put the active window on the requested side. With three or more tiles, they
+swap with the neighbour in that direction. The corner keys work for both.
 
 [Common/omarchy/themes](Common/omarchy/themes/README.md) owns all desktop themes
 and their shared integration for Omarchy, Animation, and Work. Midgar Mako
@@ -293,13 +297,17 @@ It appears as `animation` in the manifest picker alongside `omarchy` and
 `work`. All three carry the `omarchy` distro match. `omarchy` stays the default
 for headless runs unless `--config-name animation` (or `work`) is supplied.
 
-### nvim / AstroNvim
+### nvim / FynxVim
 
-AstroNvim is pinned, not rolling: `Common/scripts/nvim.sh` checks
-`~/.config/nvim` out at a fixed template commit, and
-`Common/files/src/.config/nvim/lazy-lock.json` pins every plugin. To update:
-bump `PINNED` in `nvim.sh`, regenerate the lock from a sandboxed
-`HOME`/`XDG_*` tree (headless `nvim +Lazy! sync +qa`), and commit both.
+FynxVim is the branded config on top of a pinned AstroNvim base. It is not
+rolling: `Common/scripts/nvim.sh` checks `~/.config/nvim` out at a fixed
+template commit, and `Common/files/src/.config/nvim/lazy-lock.json` pins every
+plugin. Custom overlay files in `Common/files/src/.config/nvim/` add the
+FynxVim dashboard and commands, the Omarchy theme bridge, core options, the
+neo-tree sidebar, the remote clipboard bridge, and the local conductro
+checkout. To update: bump `PINNED` in `nvim.sh`, regenerate the lock from a
+sandboxed `HOME`/`XDG_*` tree (headless `nvim +Lazy! sync +qa`), and commit
+both.
 
 ## GPG Key Setup
 
@@ -348,6 +356,13 @@ items are kept. Migration deletes no vault data and no imported keys.
   deletes Voxtype on every Linux tree, and `macOS/scripts/no-dictation.cue`
   does the same for superwhisper: quit, login item removed, cask uninstalled,
   app data deleted. Both skip a machine that never had them.
+- Obsolete packages. `Common/scripts/purge-obsolete.sh` removes `brave-bin` and
+  `yaru-icon-theme` on Arch-family trees. Brave Origin is installed from
+  `brave-origin-bin`.
+- AUR safety. Every Arch-family tree installs `aurbocop` (`aurbo`) from
+  `Common/scripts/aurbocop-setup.sh`. It builds the local checkout, installs
+  the pacman gate and daily audit, routes yay through `aurbo-makepkg`, and
+  enables user notifications. This replaces aurguard and aur-sleuth on Work.
 
 ### Personal CLI
 

@@ -35,7 +35,8 @@
 				"github-cli",
 				"wget",
 				"curl",
-				"neovim"
+				"neovim",
+				"go"
 			],
 			"package_manager": "pacman"
 		}

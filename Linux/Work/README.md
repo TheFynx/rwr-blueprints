@@ -24,23 +24,18 @@ base. No forks of content that lives once already.
   headless-player tarball from Spotify's CDN. `tfenv` is the Terraform version
   manager. The llama.cpp recipe stays pinned to the reviewed `-git` family
   described below.
-- Local AI only, no hosted keys. Ollama runs locally. The aur-sleuth audit
-  backend points at `http://localhost:11434/v1` with model
-  `flint-1.1:40B-a2b-q4_K_M`, one job at a time, audit failures non-fatal.
-  Nothing here configures a hosted API. Ollama Cloud stays a manual step for
-  personal machines only.
-- Flint 1.1 replaced the 8B model in the audit for speed. It runs about 30
-  tokens per second on this GPU, where the 8B model managed 10. The tradeoff is
-  a weaker audit: flint lets more through, and `AUDIT_FAILURE_FATAL=false`
-  already keeps an audit miss from stopping an install. Import the model with
-  `ollama create` from its GGUF, or `ollama pull` if the tag is published.
-  Match the tag to `ollama list` before changing it, because ollama normalises
-  model names and the script rewrites the config to whatever the tree says.
+- Local AI only, no hosted keys. Ollama runs locally. aurbocop's optional model
+  review is off by default. Nothing here configures a hosted API. Ollama Cloud
+  stays a manual step for personal machines only.
+- AUR safety uses aurbocop (`aurbo`), shared with every Arch-family tree. The
+  build pass installs the local checkout, the pacman gate and daily audit are
+  system-wide, and yay is routed through `aurbo-makepkg`. This replaces the old
+  aurguard and aur-sleuth setup.
 - No work identity in the repo. The work git identity is passed at run time
   as `RWR_*` variables. Nothing to leak. Nothing to rotate in git.
 - Updates stay boring on purpose. There is no approved-software list: Fleet
-  inventories everything. This tree installs nothing exotic and adds exactly
-  one non-distro repo, aurguard's signed repo.
+  inventories everything. This tree installs nothing exotic and adds no extra
+  pacman repository.
 
 ## Fleet requirements and how they are checked
 
@@ -349,7 +344,7 @@ add is a manual choice for a personal machine:
 | ollama (local service) | Server keypair `/usr/share/ollama/.ollama/id_ed25519(.pub)`. Interactive user copy at `~/.ollama/id_ed25519(.pub)` | The local server takes no API key. For ollama cloud models through localhost, run `ollama signin` and restart `ollama.service`. On 401 errors: the running daemon's key in `/usr/share/ollama/.ollama/` is the one linked to the account, not the `~/.ollama` copy from your shell |
 | Direct cloud clients (crush ollama-cloud, curl) | env var `OLLAMA_API_KEY`. fish: `set -Ux OLLAMA_API_KEY ...`. bash: `~/.exports` or per-session export | Create or rotate at `ollama.com/settings/keys`, then update the env var. Verify with `echo $OLLAMA_API_KEY` |
 | crush ollama-cloud provider | `~/.config/crush/crush.json`, field `api_key: "$OLLAMA_API_KEY"` | The config references the env var. Rotate the key at ollama.com and update the env var. The config file never changes |
-| aur-sleuth (provisioned by this tree) | `~/.config/aur-sleuth.conf` | Deliberately the local backend. The `OPENAI_API_KEY = ollama` line is a placeholder, because the local server checks no key. Touch this file only to move the audit backend somewhere else, including removing a hosted key by restoring the placeholder |
+| aurbocop (provisioned by this tree) | `~/.config/aurbocop/config.toml` and `/etc/aurbocop/config.toml` | No API key by default. Model review is off. The system gate and daily audit use the system config |
 | ollama models cache (informational) | `~/.ollama/models` | Size grows with models. Nothing secret lives here |
 
 ## Spotify / Soloist

@@ -84,14 +84,6 @@
 			],
 			"package_manager": "pacman"
 		},
-		// uv backs aur-sleuth.
-		{
-			"action": "install",
-			"names": [
-				"uv"
-			],
-			"package_manager": "pacman"
-		},
 		// Local AI, NVIDIA build, opt-in via --profile ai. Swap in plain
 		// ollama (CPU fallback) when a run should avoid CUDA.
 		{

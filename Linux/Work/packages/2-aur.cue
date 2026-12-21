@@ -23,8 +23,9 @@
 				// Community: Bink, since Jan 2026. No plain llama.cpp exists
 				// anywhere; -git anchors the build to the official
 				// ggml-org/llama.cpp repo, so the PKGBUILD is the review
-				// surface. aur-sleuth audits it at install; aurguard rescans
-				// daily. llama.cpp-vulkan-git is the drop-in swap.
+				// surface. aurbocop scans the build before makepkg and audits
+				// installed packages daily. llama.cpp-vulkan-git is the drop-in
+				// swap.
 				"llama.cpp-cuda-git"
 			],
 			"package_manager": "yay"
