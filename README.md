@@ -204,7 +204,8 @@ runs the `theme-set` hooks in the background unless the caller is a terminal
 or sets that variable. rwr checks each hook result as soon as
 `omarchy theme set` returns. Without the variable, the first activation fails
 with "theme hook did not report successful execution". `setup.sh` exports it.
-For a direct run, put it in front of the command:
+The deployed fish function `rwr` sets it on every run, so a fish shell needs
+nothing extra. In any other shell, put it in front of the command:
 
 ```bash
 OMARCHY_THEME_WAIT=1 rwr run configuration --init-file ./manifest.cue --config-name work
@@ -378,6 +379,10 @@ items are kept. Migration deletes no vault data and no imported keys.
   enables user notifications. `Common/scripts/cleanup-legacy-aur.sh` removes
   old aurguard and aur-sleuth pieces first. Work adds a two-stage Claude
   Sonnet model review through the local `claude` command.
+  The checkout is private and comes over SSH. The script runs git with ssh
+  `BatchMode`, so a key that needs a passphrase must be in the agent first
+  (`ssh-add`). Without that the clone fails at once with a clear message.
+  Before this, the hidden passphrase prompt held the run indefinitely.
 
 ### Personal CLI
 

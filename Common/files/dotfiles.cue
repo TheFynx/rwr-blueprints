@@ -93,7 +93,8 @@
 				"git-check.fish",
 				"isup.fish",
 				"ls.fish",
-				"man.fish"
+				"man.fish",
+				"rwr.fish"
 			],
 			"source": "../../../Common/fish/functions/",
 			"target": "{{ .User.home }}/.config/fish/functions/"

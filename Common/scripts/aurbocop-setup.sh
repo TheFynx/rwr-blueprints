@@ -18,11 +18,21 @@ if [[ $mode == build || $mode == finalize ]]; then
 fi
 
 if [[ $mode == build ]]; then
+	# Never let git or ssh stop to ask a question. rwr's screen hides the
+	# prompt, so a passphrase-protected key that is not in the agent, or a
+	# first-contact host key question, held the whole run for 30 minutes on the
+	# work laptop. BatchMode makes ssh fail at once instead. The clone and fetch
+	# messages below then say what to do. go build inherits these too, for any
+	# private module it fetches through git.
+	export GIT_TERMINAL_PROMPT=0
+	export GIT_SSH_COMMAND="ssh -oBatchMode=yes -oConnectTimeout=15"
+
 	if [[ ! -d "$project/.git" ]]; then
 		mkdir -p "$(dirname "$project")"
 		echo "aurbocop: cloning TheFynx/aurbocop"
 		if ! git clone --quiet git@github.com:TheFynx/aurbocop.git "$project"; then
 			echo "aurbocop: clone failed; check SSH access to TheFynx/aurbocop" >&2
+			echo "aurbocop: load the key first (ssh-add) and confirm with: ssh -T git@github.com" >&2
 			exit 1
 		fi
 	else
@@ -31,7 +41,7 @@ if [[ $mode == build ]]; then
 		# fast-forward of a clean master is taken. Local work is left alone and
 		# reported, and the build then uses the local state.
 		if ! git -C "$project" fetch --quiet origin; then
-			echo "aurbocop: fetch failed; building the local state" >&2
+			echo "aurbocop: fetch failed (key not in the agent?); building the local state" >&2
 		fi
 		behind=$(git -C "$project" rev-list --count HEAD..origin/master 2>/dev/null || echo 0)
 		if [[ "$behind" != 0 ]]; then
