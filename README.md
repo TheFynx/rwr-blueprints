@@ -199,6 +199,17 @@ theme, default apps, and a theme hook. Ordinary file blueprints keep the user-ow
 workspace and corner-placement helpers, menu extension, and Topgrade config.
 Machine-specific monitor settings remain outside this tree.
 
+Activating a theme needs `OMARCHY_THEME_WAIT=1` in the environment. Omarchy
+runs the `theme-set` hooks in the background unless the caller is a terminal
+or sets that variable. rwr checks each hook result as soon as
+`omarchy theme set` returns. Without the variable, the first activation fails
+with "theme hook did not report successful execution". `setup.sh` exports it.
+For a direct run, put it in front of the command:
+
+```bash
+OMARCHY_THEME_WAIT=1 rwr run configuration --init-file ./manifest.cue --config-name work
+```
+
 The overlay has no profile gate: selecting Omarchy already chooses it, so
 `--profile desktop,laptop,nvidia` also installs the repaired keybindings.
 

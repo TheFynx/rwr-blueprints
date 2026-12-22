@@ -174,4 +174,10 @@ if [ -n "$config_name" ]; then
 else
     echo "Handing over to rwr - pick the tree at the screen:"
 fi
+# Omarchy runs the theme-set hooks in the background unless the caller is a
+# terminal or sets this. rwr checks each hook's result the moment
+# `omarchy theme set` returns, so without it the first theme activation fails
+# with "theme hook ... did not report successful execution".
+export OMARCHY_THEME_WAIT=1
+
 exec rwr "${run_args[@]}"
